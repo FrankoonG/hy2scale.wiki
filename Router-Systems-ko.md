@@ -2,7 +2,7 @@
 
 # 라우터 시스템
 
-HY2 SCALE은 Docker를 제공하는 라우터에서 실행할 수 있으며, 커스텀 또는 경량 커널을 쓰고 netfilter 지원이 불완전한 시스템도 포함됩니다. iKuai v4용으로는 앱 패키지가 준비되어 있습니다. [iKuai v4 설치](iKuai-v4-Installation-ko)를 참고하세요.
+HY2 SCALE은 Docker를 제공하는 라우터에서 실행할 수 있으며, 커스텀 또는 경량 커널을 쓰고 netfilter 지원이 불완전한 시스템도 포함됩니다. iKuai v4용으로는 앱 패키지가 준비되어 있습니다. [iKuai v4 설치](iKuai-v4-Installation-ko)를 참고하세요. UniFi OS 게이트웨이에서는 네이티브 바이너리를 systemd 서비스로 실행합니다. [설치](Installation-ko#unifi-os)를 참고하세요.
 
 메시 릴레이, 프록시, VPN 서버(WireGuard, L2TP/IPsec, IKEv2, OpenVPN)는 사용자 공간에서 동작합니다. iptables, 커널 IPsec·PPP, TUN 장치, 권한을 쓰지 않으므로 라우터에서도 일반 Linux 호스트와 똑같이 동작합니다. 프록시와 VPN 사용자에 대한 [규칙](Rules-ko)도 어디서나 동작합니다.
 

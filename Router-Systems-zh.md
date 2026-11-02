@@ -2,7 +2,7 @@
 
 # 路由器系统
 
-HY2 SCALE 可以运行在提供 Docker 的路由器上，包括使用定制或精简内核、netfilter 支持不完整的系统。iKuai v4 有现成的应用安装包，详见 [iKuai v4 安装](iKuai-v4-Installation-zh)。
+HY2 SCALE 可以运行在提供 Docker 的路由器上，包括使用定制或精简内核、netfilter 支持不完整的系统。iKuai v4 有现成的应用安装包，详见 [iKuai v4 安装](iKuai-v4-Installation-zh)。UniFi OS 网关以 systemd 服务运行原生二进制，详见[安装](Installation-zh#unifi-os)。
 
 网格中继、代理和 VPN 服务器（WireGuard、L2TP/IPsec、IKEv2、OpenVPN）都在用户态运行，不使用 iptables、内核 IPsec 或 PPP、TUN 设备，也不需要任何权限，因此在路由器上的表现与普通 Linux 主机完全相同。对代理和 VPN 用户生效的[规则](Rules-zh)同样在任何环境下可用。
 

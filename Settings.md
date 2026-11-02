@@ -150,7 +150,7 @@ Every binary published by the project's release workflow is signed (Ed25519; the
 
 In a container the new binary is stored in `/data/bin/` and started on every start while it is newer than the image's own binary, so an in-app upgrade survives recreating the container. Once the image is updated to the same or a newer version, the stored binary is removed. An in-app install must therefore be newer than the running version.
 
-Upgrading from the web UI is available in Docker deployments. For a bare binary install, replace the binary and restart the service. Remote nodes can be upgraded from the [Nodes](Nodes) page.
+Upgrading from the web UI is available in Docker deployments and systemd services (native install, UniFi OS); see [Upgrading](Installation#upgrading). Other installs replace the binary and restart the service. Remote nodes can be upgraded from the [Nodes](Nodes) page.
 
 ## Maintenance
 

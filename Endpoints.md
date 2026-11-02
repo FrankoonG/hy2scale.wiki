@@ -50,7 +50,7 @@ Each peer is one client device, authenticated by its public key.
 
 ### Client config
 
-Click a peer row or its name to open the client config: a QR code for the mobile apps, the config text, and **Download .conf**.
+Click a peer row or its name to open the client config: a QR code for the mobile apps, the config text, and **Download .conf**. **Edit** opens the peer's edit dialog.
 
 The config contains:
 

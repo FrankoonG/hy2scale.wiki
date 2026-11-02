@@ -547,7 +547,7 @@ GET /api/openvpn/profile?endpoint=<호스트>
 | GET | `/api/tools/info` | 이 노드에서 실행할 수 있는 것 (ICMP, raw 소켓, 터미널) |
 | GET | `/api/tools/ping` | `host`, `proto`(`icmp` / `tcp`), `port`(tcp), `count`, `interval_ms`, `timeout_ms`, `size`, `family` |
 | GET | `/api/tools/mtr` | `host`, `count`, `interval_ms`, `max_hops`, `family`, `dns` |
-| GET | `/api/tools/speed` | `mode=node&chain=<경로>&dir=down\|up` 또는 `mode=url&url=<http(s) 주소>`, `seconds` (≤ 30) |
+| GET | `/api/tools/speed` | `mode=node&chain=<경로>&dir=down\|up` (경로 여러 개: `paths=<경로>,<경로>&exit_mode=quality\|aggregate`, ≤ 8) 또는 `mode=url&url=<http(s) 주소>`, `seconds` (≤ 30) |
 | GET | `/api/tools/terminal` | 노드의 WebSocket 셸. `cols`, `rows` |
 
 ---

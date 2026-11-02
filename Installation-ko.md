@@ -54,11 +54,46 @@ curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh 
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `HY2SCALE_VERSION` | 최신 릴리스 | 설치할 릴리스 태그, 예: `v1.4.1` |
+| `HY2SCALE_VERSION` | 최신 릴리스 | 설치할 릴리스 태그, 예: `v1.4.2` |
 | `HY2SCALE_DATA_DIR` | `/var/lib/hy2scale` | 데이터 디렉터리 |
 | `HY2SCALE_BIN` | `/usr/local/bin/hy2scale` | 바이너리 경로 |
+| `HY2SCALE_PLATFORM` | `auto` | 플랫폼을 감지하지 않고 `linux` 또는 `unifios`로 지정 |
 
 제거: `curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sudo sh -s -- --uninstall`. 데이터 디렉터리는 남겨 둡니다.
+
+### UniFi OS
+
+UniFi OS 게이트웨이(예: UCG Fiber, UniFi OS 5.x)에서는 SSH로 root로 접속해 같은 스크립트를 실행합니다.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sh
+```
+
+스크립트가 UniFi OS를 감지해 모든 파일을 펌웨어 업데이트 후에도 남는 `/data/hy2scale` 아래에 설치합니다.
+
+```
+/data/hy2scale/
+├── hy2scale     # 바이너리 (hy2scale.sig 포함)
+├── manage.sh    # status / update / uninstall
+├── env          # 선택: 서비스 환경 변수
+├── units/       # systemd 유닛, /etc/systemd/system에 복사
+└── data/        # 데이터 디렉터리
+```
+
+- `hy2scale.service`는 `hy2scale --data /data/hy2scale/data`를 실행합니다. 게이트웨이 자체 서비스가 우선입니다: `GOMEMLIMIT=200MiB`, `MemoryHigh=400M`, `MemoryMax=600M` (hy2scale만 종료하고 다시 시작), `OOMScoreAdjust=-500`.
+- `hy2scale-ensure.timer`는 부팅 2분 뒤, 이후 매시간 실행됩니다. 펌웨어 업데이트 뒤 유닛을 복구하고, 서비스가 실행 중이 아니면 시작합니다.
+- 환경 변수(예: `HY2SCALE_CHILD_PARENTS=eth0.131`)는 `/data/hy2scale/env`에 한 줄에 하나씩 `NAME=value`로 적고 `systemctl restart hy2scale`을 실행합니다. 업데이트해도 이 파일은 유지됩니다.
+- 웹 UI는 게이트웨이의 LAN 주소에 있습니다: `https://<LAN 주소>:5565/scale/`.
+- 다른 노드가 이 노드에 연결하려면 UniFi Network의 방화벽 정책으로 UDP 5565를 허용해야 합니다. UniFi 자체 VPN이 켜져 있으면 UDP 500 / 4500을 쓰므로 hy2scale의 IKEv2와 L2TP는 꺼 두세요.
+
+| 명령 | 기능 |
+|---|---|
+| `/data/hy2scale/manage.sh status` | 버전(앱 내 업그레이드 버전 포함), 서비스와 타이머 상태 |
+| `/data/hy2scale/manage.sh update [vX.Y.Z]` | 설치 스크립트를 다시 실행. 기본은 최신 릴리스 |
+| `/data/hy2scale/manage.sh uninstall` | 서비스와 바이너리를 제거. 데이터는 `/data/hy2scale/data`에 남음 |
+| `/data/hy2scale/manage.sh uninstall --purge` | `/data/hy2scale`까지 삭제 |
+
+인터페이스는 게이트웨이의 네트워크 설정을 따릅니다. [인터페이스](Interfaces-ko#unifi-os)를 참고하세요.
 
 ### iKuai v4
 
@@ -215,7 +250,9 @@ docker stop hy2scale && docker rm hy2scale
 
 ### 네이티브
 
-설치 스크립트를 다시 실행합니다(필요하면 `HY2SCALE_VERSION` 지정). 앱 내 업그레이드는 컨테이너에서만 쓸 수 있습니다.
+설치 스크립트를 다시 실행합니다(필요하면 `HY2SCALE_VERSION` 지정). UniFi OS에서는 `/data/hy2scale/manage.sh update`도 됩니다.
+
+**설정 → 업그레이드**는 systemd 서비스에서도 동작합니다. 새 바이너리는 데이터 디렉터리의 `bin/`에 저장되고, Docker와 마찬가지로 재시작할 때 실행을 넘겨받습니다. 설치된 바이너리가 같거나 더 새 버전이 되면 저장된 바이너리는 다음 시작 때 삭제됩니다.
 
 ## 소스에서 빌드
 

@@ -56,9 +56,79 @@ Toolbar:
 
 - **Direct** — direct entry and system traffic capture (see [Direct entry and system traffic](#direct-entry-and-system-traffic)).
 - **Test** — dry-run a connection (see [Testing a connection](#testing-a-connection)).
-- **+ New Policy Set** — the arrow next to it opens **New Condition Set**.
+- **+ New Policy Set** — the arrow next to it opens **New Condition Set**, **Import** and **Export** (see [Import and export](#import-and-export)).
 
 Click a row to open the set. **Delete** is in the dialog footer; a set that is still referenced cannot be deleted and the toast lists what uses it (*In use by: …*).
+
+### Import and export
+
+**Export** downloads `rules.yaml` with all condition sets, all policy sets and the direct entry. Sets refer to each other by name and user conditions name users by username, so the file can be imported on another node. Unlike the Config tab, `ref` and `policy` hold set names:
+
+```yaml
+version: 1
+direct: Smart routing
+conditions:
+  - name: Streaming
+    rules:
+      - id: s1
+        when:
+          type: match
+          field: dst_domain
+          values:
+            - netflix.com
+            - hulu.com
+        then:
+          type: result
+          result: true
+policies:
+  - name: Smart routing
+    rules:
+      - id: r1
+        when:
+          type: match
+          field: user
+          values:
+            - eve
+        then:
+          type: call
+          policy: Strict
+      - id: r2
+        when:
+          type: ref
+          ref: Streaming
+        then:
+          type: exit
+          paths:
+            - la-1
+            - gw
+          mode: quality
+    default:
+      type: exit
+      paths:
+        - fra-1
+  - name: Strict
+    rules: []
+    default:
+      type: deny
+      reject: true
+```
+
+**Import** (click or drop the file in the dialog):
+
+- a set whose name already exists is skipped, or replaced with **Overwrite duplicates**;
+- the direct entry is set only when the node has none yet, or with **Overwrite duplicates**;
+- a set whose references cannot be resolved (a set neither in the file nor on the node) is reported and not imported;
+- the result shows **Added**, **Skipped** and **Errors**.
+
+### Rules graph
+
+The page title switches to a graph editor. It is experimental: switching to it asks for confirmation every time, and the page always opens on the list.
+
+- Each set is a chain of its rules: a rule's **Match** port leads right, **Else** leads down to the next rule or the otherwise end.
+- Links go to ends (exit, interface, deny, default route, True / False), to another policy set (hand over) or to rules (sub-flow).
+- User and proxy groups and the direct entry are sources linked to a policy set. A condition set's ref port links into a rule's condition.
+- Right-click the canvas, or drop a link on empty canvas, to add a node. The side panel edits the selected node.
+- **Delete** removes the selection, Ctrl+Z / Ctrl+Y undo and redo, Ctrl+S saves. **Save** writes all sets, sources and the direct entry at once; **Discard** drops unsaved changes.
 
 ## Editing a set
 
@@ -332,7 +402,7 @@ On the first start with 1.4 the old IP and domain rules are converted once:
 - this set becomes the direct entry, so users without an exit behave as before; users with an exit group still bypass it;
 - system traffic capture stays **off**. In 1.3 a node with `NET_ADMIN` also captured matching traffic of the host and of routed LAN clients; in 1.4 turn on **This node's traffic** / **Forwarded traffic** under **Direct** for that. The Rules page shows a one-time notice about this.
 
-Import / export of rules as JSON no longer exists; use the Config tab or [Settings → Maintenance](Settings#maintenance) backups.
+The 1.3 JSON import / export no longer exists; rules are exported as YAML (see [Import and export](#import-and-export)).
 
 ## Notes
 

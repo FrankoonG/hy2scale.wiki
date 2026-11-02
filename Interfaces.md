@@ -16,7 +16,7 @@ By default only physical NICs and sub-interfaces are shown. **Show hidden networ
 
 | Column | Content |
 |--------|---------|
-| **Name** | interface name, type badge, and tags: **Built-in** and **VLAN n** (sub-interfaces), **Disabled**, **Down**, **Wireless** |
+| **Name** | interface name, type badge, and tags: **Built-in** and **VLAN n** (sub-interfaces), **Disabled**, **Down**, **Wireless**, **WAN** / **LAN** ([UniFi OS](#unifi-os)) |
 | **Address** | one line per family (IPv4, IPv6) with the primary address; `+N` when there are more; **Acquiring** while DHCP / SLAAC is still running, **Failed** when it failed. The egress badge (`v4` / `v6`) sits on the line of the family this interface is the egress for. |
 | **Public IP** | the detected public address per family; **Direct** when it is an address of the interface itself (no NAT); **Unavailable** when detection failed (hover for the error); `—` for interfaces that are not checked |
 
@@ -97,7 +97,7 @@ The public address of every interface that can reach the internet — the egress
 
 A sub-interface is an extra interface hy2scale runs on a physical Ethernet NIC, with its own MAC address. It gets its own addresses from the upstream network (DHCP, SLAAC or static), so one NIC can hold several upstream addresses, for example on several VLANs. In **Built-in** mode it exists only inside the hy2scale process (raw packets plus a userspace network stack); nothing is added to the system's interfaces, addresses or routes.
 
-Requirements: host network mode and the `NET_RAW` capability. Without them **Add sub-interface** is disabled and its tooltip gives the reason (**Not on host network**, **NET_RAW capability missing**). Only physical Ethernet NICs can be parents; the environment variable `HY2SCALE_CHILD_PARENTS` (comma-separated) allows further interfaces, e.g. the uplink of an LXC container.
+Requirements: host network mode and the `NET_RAW` capability. Without them **Add sub-interface** is disabled and its tooltip gives the reason (**Not on host network**, **NET_RAW capability missing**). Only physical Ethernet NICs can be parents; the environment variable `HY2SCALE_CHILD_PARENTS` (comma-separated) allows further interfaces, e.g. the uplink of an LXC container. On UniFi OS the gateway's configuration decides ([UniFi OS](#unifi-os)).
 
 ### Adding and editing
 
@@ -154,3 +154,12 @@ Buttons: for a sub-interface **Delete**, **Renew lease** (DHCP), **Enable** / **
 On the [Nodes](Nodes) page, each address of a peer can be sent through a chosen interface or source address ([Outgoing interface per address](Nodes#outgoing-interface-per-address)). The picker lists the interfaces that are up, including sub-interfaces under their parent NIC. Hysteria 2 connections and port hopping work through built-in sub-interfaces; hole punching does not.
 
 Deleting a sub-interface rewrites such node addresses to the replacement interface.
+
+## UniFi OS
+
+On a UniFi OS gateway the page follows the gateway's own network configuration (`/data/udapi-config/udapi-net-cfg.json`; the environment variable `HY2SCALE_UNIFI_NETCFG` sets another path) instead of the kernel's view:
+
+- front-panel ports are **Ethernet** NICs, also where the kernel shows them as VLANs of the internal switch;
+- the switch and the VLANs that only join a bridge are hidden networks;
+- WANs carry a **WAN** tag, the gateway's networks (bridges) a **LAN** tag; tagged interfaces are shown without **Show hidden networks**;
+- WANs and ports that are neither switch ports nor bridge members can parent sub-interfaces without `HY2SCALE_CHILD_PARENTS`; LAN bridges cannot.

@@ -59,6 +59,7 @@ Reading the graph:
 - each line is labelled with the latency of that hop (green ≤ 100 ms, amber ≤ 200 ms, red above) and its current rate; labels are hidden on short lines and broken hops
 - this node and nodes with three or more lines are drawn as two concentric circles
 - a hole-punched connection keeps its normal colours and carries a small violet ring at its midpoint; hover the ring to see which node initiated the punch
+- a key badge on a node: this browser tab can manage it right now, through relay trust on that node (**Allow password-less admin via relay**) or a sign-in in its **Remote** dialog within the last 30 minutes
 - a broken hop is a red dashed line with a red × at its midpoint
 - click a line to select it: it is drawn highlighted; a blank click clears it
 
@@ -204,7 +205,7 @@ The **Punch** tab sets up a direct UDP connection to a node that is otherwise on
 | **Address family** | IPv4 (default) or IPv6; the whole punch uses one family, and reflectors need an address of it |
 | **Outgoing interface** | one or more interfaces; each is its own punched route |
 
-An entry may have punch routes only — no manual address and no password. To start one from the topology, select a node that is reached only through the mesh and click **Punch** (see [Selecting and editing](#selecting-and-editing)). The target must enable **Settings → Network → Accept punched connections** (off by default).
+An entry may have punch routes only — no manual address and no password. To start one from the topology, select a node that is reached only through the mesh and click **Punch** (see [Selecting and editing](#selecting-and-editing)). The target must enable **Settings → Network → Accept punched connections** (off by default). When the target carries the key badge, **Use its credentials** next to **Password** fills in its Hysteria 2 server password; **Skip Verify** stays on.
 
 How it works: both ends learn their public UDP mapping from reflector nodes they already connect to; the request travels over the signalling path; both sides send opening packets and the initiator dials QUIC directly. The punched connection is one more connection to that node and is used like any address. If it drops, traffic falls back to the remaining connections without loss and the punch is retried with backoff.
 
@@ -302,6 +303,7 @@ Nodes reached through it with restricted use show the `restricted` badge and are
 | Dashed outline (map view) | no location found; placed next to a neighbour |
 | Red dashed line with × | broken hop |
 | Violet ring on a line | hole-punched connection (hover: who initiated it) |
+| Key badge on a node | manageable from this browser tab (relay trust, or a sign-in in the last 30 min) |
 | Purple-tinted line | line with custom bends |
 | Dashed blue line | another path to the selected node (**Show other paths**) |
 | Latency / rate labels | per-hop latency (coloured by value) and current rate |

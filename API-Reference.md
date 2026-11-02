@@ -547,7 +547,7 @@ See [Tools](Tools). The tests stream `application/x-ndjson` (one JSON event per 
 | GET | `/api/tools/info` | what this node can run (ICMP, raw sockets, terminal) |
 | GET | `/api/tools/ping` | `host`, `proto` (`icmp` / `tcp`), `port` (tcp), `count`, `interval_ms`, `timeout_ms`, `size`, `family` |
 | GET | `/api/tools/mtr` | `host`, `count`, `interval_ms`, `max_hops`, `family`, `dns` |
-| GET | `/api/tools/speed` | `mode=node&chain=<path>&dir=down\|up` or `mode=url&url=<http(s) url>`, `seconds` (≤ 30) |
+| GET | `/api/tools/speed` | `mode=node&chain=<path>&dir=down\|up` (several paths: `paths=<path>,<path>&exit_mode=quality\|aggregate`, ≤ 8) or `mode=url&url=<http(s) url>`, `seconds` (≤ 30) |
 | GET | `/api/tools/terminal` | WebSocket shell on the node; `cols`, `rows` |
 
 ---

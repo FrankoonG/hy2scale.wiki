@@ -54,11 +54,46 @@ The installer detects the architecture, downloads the release tarball, verifies 
 
 | Variable | Default | Description |
 |---|---|---|
-| `HY2SCALE_VERSION` | latest release | Release tag to install, e.g. `v1.4.1` |
+| `HY2SCALE_VERSION` | latest release | Release tag to install, e.g. `v1.4.2` |
 | `HY2SCALE_DATA_DIR` | `/var/lib/hy2scale` | Data directory |
 | `HY2SCALE_BIN` | `/usr/local/bin/hy2scale` | Binary path |
+| `HY2SCALE_PLATFORM` | `auto` | `linux` or `unifios` instead of detecting the platform |
 
 Uninstall with `curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sudo sh -s -- --uninstall`. The data directory is kept.
+
+### UniFi OS
+
+On UniFi OS gateways (e.g. UCG Fiber, UniFi OS 5.x), run the same script as root over SSH:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sh
+```
+
+It detects UniFi OS and installs everything under `/data/hy2scale`, which survives firmware updates:
+
+```
+/data/hy2scale/
+├── hy2scale     # binary (with hy2scale.sig)
+├── manage.sh    # status / update / uninstall
+├── env          # optional: environment for the service
+├── units/       # systemd units, copied to /etc/systemd/system
+└── data/        # data directory
+```
+
+- `hy2scale.service` runs `hy2scale --data /data/hy2scale/data`. The gateway's own services come first: `GOMEMLIMIT=200MiB`, `MemoryHigh=400M`, `MemoryMax=600M` (ends and restarts only hy2scale), `OOMScoreAdjust=-500`.
+- `hy2scale-ensure.timer` runs 2 minutes after boot and then hourly; it restores the units after a firmware update and starts the service if it is not running.
+- Environment variables (e.g. `HY2SCALE_CHILD_PARENTS=eth0.131`) go into `/data/hy2scale/env`, one `NAME=value` per line, then `systemctl restart hy2scale`. Updates keep the file.
+- The web UI is on the gateway's LAN addresses: `https://<LAN address>:5565/scale/`.
+- Other nodes connecting to this one need UDP 5565 allowed by a firewall policy in UniFi Network. UDP 500 / 4500 belong to UniFi's own VPN when it is on; leave hy2scale's IKEv2 and L2TP off then.
+
+| Command | Function |
+|---|---|
+| `/data/hy2scale/manage.sh status` | version (and the version of an in-app upgrade), service and timer state |
+| `/data/hy2scale/manage.sh update [vX.Y.Z]` | runs the installer again; latest release by default |
+| `/data/hy2scale/manage.sh uninstall` | removes the service and the binary; data kept in `/data/hy2scale/data` |
+| `/data/hy2scale/manage.sh uninstall --purge` | also deletes `/data/hy2scale` |
+
+Interfaces follow the gateway's network configuration; see [Interfaces](Interfaces#unifi-os).
 
 ### iKuai v4
 
@@ -215,7 +250,9 @@ Configuration and data are kept in the volume.
 
 ### Native
 
-Re-run the install script (optionally with `HY2SCALE_VERSION`). In-app upgrade is available only in containers.
+Re-run the install script (optionally with `HY2SCALE_VERSION`), or `/data/hy2scale/manage.sh update` on UniFi OS.
+
+**Settings → Upgrade** also works for a systemd service: the new binary is stored in `bin/` of the data directory and takes over at the restart, as in Docker. Once the installed binary is the same version or newer, the stored one is deleted at the next start.
 
 ## Building from Source
 

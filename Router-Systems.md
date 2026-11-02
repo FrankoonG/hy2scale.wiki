@@ -2,7 +2,7 @@
 
 # Router Systems
 
-HY2 SCALE runs on routers that provide Docker, including systems with custom or stripped-down kernels and incomplete netfilter support. For iKuai v4 there is a ready-made app package: see [iKuai v4 Installation](iKuai-v4-Installation).
+HY2 SCALE runs on routers that provide Docker, including systems with custom or stripped-down kernels and incomplete netfilter support. For iKuai v4 there is a ready-made app package: see [iKuai v4 Installation](iKuai-v4-Installation). UniFi OS gateways run the native binary as a systemd service: see [Installation](Installation#unifi-os).
 
 The mesh, the proxies and the VPN servers (WireGuard, L2TP/IPsec, IKEv2, OpenVPN) run in userspace. They use no iptables, no kernel IPsec or PPP, no TUN device and no capabilities, so they behave on a router exactly as on any Linux host. [Rules](Rules) for proxy and VPN users work everywhere as well.
 

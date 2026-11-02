@@ -54,11 +54,46 @@ curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh 
 
 | 变量 | 默认值 | 说明 |
 |---|---|---|
-| `HY2SCALE_VERSION` | 最新发布版 | 要安装的版本标签，例如 `v1.4.1` |
+| `HY2SCALE_VERSION` | 最新发布版 | 要安装的版本标签，例如 `v1.4.2` |
 | `HY2SCALE_DATA_DIR` | `/var/lib/hy2scale` | 数据目录 |
 | `HY2SCALE_BIN` | `/usr/local/bin/hy2scale` | 二进制路径 |
+| `HY2SCALE_PLATFORM` | `auto` | 指定 `linux` 或 `unifios`，不自动识别平台 |
 
 卸载：`curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sudo sh -s -- --uninstall`。数据目录会保留。
+
+### UniFi OS
+
+在 UniFi OS 网关上（例如 UCG Fiber，UniFi OS 5.x），通过 SSH 以 root 运行同一个脚本：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sh
+```
+
+脚本会识别 UniFi OS，把所有文件装到 `/data/hy2scale` 下，固件升级后依然保留：
+
+```
+/data/hy2scale/
+├── hy2scale     # 二进制（附 hy2scale.sig）
+├── manage.sh    # status / update / uninstall
+├── env          # 可选：服务的环境变量
+├── units/       # systemd 单元，复制到 /etc/systemd/system
+└── data/        # 数据目录
+```
+
+- `hy2scale.service` 运行 `hy2scale --data /data/hy2scale/data`。网关自身的服务优先：`GOMEMLIMIT=200MiB`、`MemoryHigh=400M`、`MemoryMax=600M`（只结束并重启 hy2scale）、`OOMScoreAdjust=-500`。
+- `hy2scale-ensure.timer` 在开机 2 分钟后运行，之后每小时一次；固件升级后它会恢复这些单元，服务未运行时将其启动。
+- 环境变量（例如 `HY2SCALE_CHILD_PARENTS=eth0.131`）写入 `/data/hy2scale/env`，每行一个 `NAME=value`，然后执行 `systemctl restart hy2scale`。更新时该文件会保留。
+- Web 界面位于网关的局域网地址：`https://<局域网地址>:5565/scale/`。
+- 其他节点要连接本节点时，需要在 UniFi Network 中用防火墙策略放行 UDP 5565。UniFi 自身的 VPN 开启时会占用 UDP 500 / 4500，此时请关闭 hy2scale 的 IKEv2 和 L2TP。
+
+| 命令 | 作用 |
+|---|---|
+| `/data/hy2scale/manage.sh status` | 版本（以及应用内升级的版本）、服务和定时器状态 |
+| `/data/hy2scale/manage.sh update [vX.Y.Z]` | 重新运行安装脚本，默认安装最新发布版 |
+| `/data/hy2scale/manage.sh uninstall` | 移除服务和二进制，数据保留在 `/data/hy2scale/data` |
+| `/data/hy2scale/manage.sh uninstall --purge` | 同时删除 `/data/hy2scale` |
+
+接口按网关自身的网络配置显示，见[接口](Interfaces-zh#unifi-os)。
 
 ### iKuai v4
 
@@ -215,7 +250,9 @@ docker stop hy2scale && docker rm hy2scale
 
 ### 原生安装
 
-重新运行安装脚本（可配合 `HY2SCALE_VERSION`）。应用内升级只在容器中可用。
+重新运行安装脚本（可配合 `HY2SCALE_VERSION`），在 UniFi OS 上也可以执行 `/data/hy2scale/manage.sh update`。
+
+**设置 → 升级** 同样适用于 systemd 服务：新的二进制保存在数据目录的 `bin/` 中，重启时接管运行，与 Docker 相同。安装的二进制版本相同或更新后，保存的二进制会在下次启动时被删除。
 
 ## 从源码构建
 

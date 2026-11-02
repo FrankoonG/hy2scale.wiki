@@ -40,14 +40,16 @@ Measures transfer speed against a node or a URL.
 | Field | Description |
 |-------|-------------|
 | Test against | **Node** or **URL** |
-| Node | a node path, e.g. `tokyo-1` or `hk-1/seoul`; suggestions come from the reachable topology |
+| Node | one or more node paths, e.g. `tokyo-1` or `hk-1/seoul`, chosen like a user's exit; suggestions come from the reachable topology. With several paths (**+ Add exit path**, up to 8) choose **Quality** or **Aggregate** |
 | URL | an `http://` or `https://` URL to download |
 | Direction | node tests only: **Download** (the node sends to this one) or **Upload** (this node sends) |
 | Duration | 1–30 s, default 10 |
 
 The result shows the average rate in Mbps, **Transferred**, **Elapsed**, a progress bar while running and a rate graph.
 
-- A node test runs over the mesh along the given path, so it measures the hops of that path. The node at the end of the path must run 1.4 or later; an older node is reported as not supporting speed tests.
+- A node test runs over the mesh along the given path, so it measures the hops of that path. The node at the end of each path must run 1.4 or later; an older node is reported as not supporting speed tests.
+- **Quality** dials every path at once and tests over the one that answers first; **Path** in the result shows which.
+- **Aggregate** tests over every path at the same time. Rate and **Transferred** are the total; a table lists each path's rate and bytes, or **Failed** (hover for the error).
 - A URL test downloads the URL directly from this node for the chosen duration and counts the body bytes; it does not go through an exit.
 
 ## Terminal

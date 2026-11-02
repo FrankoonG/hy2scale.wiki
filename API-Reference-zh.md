@@ -547,7 +547,7 @@ GET /api/openvpn/profile?endpoint=<主机>
 | GET | `/api/tools/info` | 本节点能运行什么（ICMP、原始套接字、终端） |
 | GET | `/api/tools/ping` | `host`、`proto`（`icmp` / `tcp`）、`port`（tcp）、`count`、`interval_ms`、`timeout_ms`、`size`、`family` |
 | GET | `/api/tools/mtr` | `host`、`count`、`interval_ms`、`max_hops`、`family`、`dns` |
-| GET | `/api/tools/speed` | `mode=node&chain=<路径>&dir=down\|up` 或 `mode=url&url=<http(s) 地址>`，`seconds`（≤ 30） |
+| GET | `/api/tools/speed` | `mode=node&chain=<路径>&dir=down\|up`（多条路径：`paths=<路径>,<路径>&exit_mode=quality\|aggregate`，≤ 8）或 `mode=url&url=<http(s) 地址>`，`seconds`（≤ 30） |
 | GET | `/api/tools/terminal` | 节点上的 WebSocket 终端；`cols`、`rows` |
 
 ---
