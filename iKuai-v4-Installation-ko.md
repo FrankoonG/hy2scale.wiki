@@ -200,6 +200,11 @@ iKuai 쪽에서는 **VPN → IKEv2/IPsec → IKEv2/IPsec Client**로 이동해 �
 
 ![IKEv2 연결됨](images/ikuai-v4-ikev2-connected.png)
 
+연결되지 않을 때(Hy2Scale 로그에 `refusing INFORMATIONAL ... in state SA_INIT_DONE`이 보이면 iKuai 쪽에서 인증을 포기한 것) 확인할 사항:
+- Hy2Scale IKEv2 **Local ID**(비우면 노드 이름)가 iKuai 자체 IKEv2 서버의 로컬 ID와 같으면 안 됩니다. 같으면 둘 중 하나를 변경
+- iKuai의 **Local ID**는 사용자명과 정확히 일치해야 함
+- 사용자명 / 비밀번호가 Hy2Scale 사용자와 일치하고 CA가 `ikuai`인지
+
 ## L2TP 및 OpenVPN 클라이언트
 
 iKuai의 L2TP 및 OpenVPN 클라이언트(**VPN → L2TP / OpenVPN → Client**)도 Hy2Scale에 연결할 수 있으며, 서버 주소는 컨테이너 IP를 사용합니다.

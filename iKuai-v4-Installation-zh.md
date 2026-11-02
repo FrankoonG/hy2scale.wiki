@@ -200,6 +200,11 @@ K/RZgke/IHYtAHFOK5LhVdwlJ7ZrIUSPjmoqrWHepX7W2spFimrbRz3+FSEC
 
 ![IKEv2 已连接](images/ikuai-v4-ikev2-connected.png)
 
+连不上时（Hy2Scale 日志出现 `refusing INFORMATIONAL ... in state SA_INIT_DONE`，表示 iKuai 端放弃了认证），检查：
+- Hy2Scale 的 IKEv2 **Local ID**（留空时为节点名）不能与 iKuai 自身 IKEv2 服务端的本端标识相同，相同时改掉其中一个
+- **本地标识** 必须与用户名完全一致
+- 用户名 / 密码与 Hy2Scale 用户一致，CA 为 `ikuai`
+
 ## L2TP 和 OpenVPN 客户端
 
 iKuai 自带的 L2TP 和 OpenVPN 客户端（**虚拟专网 → L2TP / OpenVPN → 客户端**）同样可以拨入 Hy2Scale，服务器地址填容器 IP。

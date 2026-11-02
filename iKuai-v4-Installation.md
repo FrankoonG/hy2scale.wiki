@@ -200,6 +200,11 @@ Once connected, the client will show a green status indicator and a local IP ass
 
 ![IKEv2 Connected](images/ikuai-v4-ikev2-connected.png)
 
+If it won't connect (the Hy2Scale log shows `refusing INFORMATIONAL ... in state SA_INIT_DONE`, meaning iKuai gave up authenticating), check:
+- Hy2Scale's IKEv2 **Local ID** (the node name when empty) must differ from the local ID of iKuai's own IKEv2 server; change one if they match
+- **Local ID** on iKuai must equal the username exactly
+- Username / password match the Hy2Scale user, and the CA is `ikuai`
+
 ## L2TP and OpenVPN clients
 
 iKuai's own L2TP and OpenVPN clients (**VPN → L2TP / OpenVPN → Client**) can also dial Hy2Scale; use the container IP as the server address.
