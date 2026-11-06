@@ -387,6 +387,15 @@ VPN（IKEv2、L2TP、OpenVPN）和 WireGuard 客户端只有 IPv4、端口为 80
 
 启动时 hy2scale 会先清除残留规则，再安装新规则。
 
+接管安装后，每次路由策略规则变化时以及每 10 秒都会检查一次。被其他程序删除的规则、路由、INPUT 放行或 mangle 挂载点会被补回并记入日志（`removed by another program; restored`）；`GET /api/policy/status` 中的 `repairs`、`last_repair` 和 `last_repaired` 反映补回情况。
+
+systemd-networkd 重启时会删除不是它自己创建的路由策略规则（`ManageForeignRoutingPolicyRules`，例如无人值守升级重启了它）。hy2scale 会补回自己的规则；要避免其间的短暂空档，可在 `/etc/systemd/networkd.conf.d/` 下的文件中设置：
+
+```ini
+[Network]
+ManageForeignRoutingPolicyRules=no
+```
+
 ### 运行条件
 
 系统流量接管需要 Linux、root 或 `NET_ADMIN`、可用的 iptables（legacy 或 nft）以及内核 TPROXY。在容器中请使用主机网络；桥接模式下只能看到容器自身的流量。不可用时会显示以下原因之一：“此平台不支持”“需要 root / NET_ADMIN”“iptables 不可用”“内核 TPROXY 不可用”。内部监听只绑定 `127.0.0.99` / `[::1]`（端口 12390–12393），其他主机无法访问。

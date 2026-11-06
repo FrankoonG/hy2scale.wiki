@@ -387,6 +387,15 @@ TCP와 UDP만 가로채며, 다른 프로토콜(ICMP 등)은 커널이 평소처
 
 시작할 때 hy2scale은 남은 규칙을 먼저 지우고 새 규칙을 설치합니다.
 
+가로채기가 설치되어 있는 동안에는 라우팅 정책 규칙이 바뀔 때마다, 그리고 10초마다 점검합니다. 다른 프로그램이 지운 규칙, 라우트, INPUT 허용, mangle 훅은 다시 넣고 로그에 남깁니다 (`removed by another program; restored`). `GET /api/policy/status`의 `repairs`, `last_repair`, `last_repaired`에 표시됩니다.
+
+systemd-networkd는 재시작할 때 자신이 만들지 않은 라우팅 정책 규칙을 지웁니다 (`ManageForeignRoutingPolicyRules`, 예: 무인 업그레이드가 재시작한 경우). hy2scale이 자기 규칙을 다시 넣지만, 그 사이의 짧은 공백을 피하려면 `/etc/systemd/networkd.conf.d/` 아래 파일에 다음을 설정합니다.
+
+```ini
+[Network]
+ManageForeignRoutingPolicyRules=no
+```
+
 ### 요구 사항
 
 시스템 트래픽 가로채기에는 Linux, root 또는 `NET_ADMIN`, 동작하는 iptables(legacy 또는 nft), 커널 TPROXY가 필요합니다. 컨테이너에서는 호스트 네트워크를 사용하세요. 브리지 모드에서는 컨테이너 자신의 트래픽만 보입니다. 사용할 수 없는 경우 "이 플랫폼에서 지원되지 않음", "root / NET_ADMIN 필요", "iptables 사용 불가", "커널 TPROXY 사용 불가" 중 하나가 표시됩니다. 내부 리스너는 `127.0.0.99` / `[::1]`(포트 12390–12393)에만 바인딩되어 다른 호스트에서 접근할 수 없습니다.

@@ -160,7 +160,7 @@ Opened from a list row, or from **Details** in the path panel.
 
 **+ Add Node** opens the dialog below. Its secondary actions open on hover, on a long press, or from the caret:
 
-- **Import from hysteria2:// URL** — paste a `hysteria2://[auth@]host[:port][?params]#name` (or `hy2://`) URL. It is parsed as you type (host / port / password / SNI / insecure / `mport` / `up` / `down` / `fastopen` / `pinSHA256`) and previewed; obfs / obfs-password are listed as ignored rather than dropped silently.
+- **Import node link** — paste a `hy2scale://` [node link](#node-links) or a `hysteria2://[auth@]host[:port][?params]#name` (or `hy2://`) URL; the kind is detected and the result previewed as you type. A hysteria2 URL is parsed for host / port / password / SNI / insecure / `mport` / `up` / `down` / `fastopen` / `pinSHA256`; obfs / obfs-password are listed as ignored rather than dropped silently.
 - **Import** / **Export** — the node list as an `.xlsx` file. On import, **Overwrite duplicates** replaces entries with the same name; otherwise they are skipped.
 
 Dialog fields:
@@ -178,7 +178,7 @@ Dialog fields:
 
 The collapsible **Advanced** section holds the hole-punching timers (see below) and the QUIC windows (**Init Stream Window**, **Max Stream Window**, **Init Conn Window**, **Max Conn Window**).
 
-Click **Connect** (add) or **Save** (edit). When editing, **Export URL** copies a `hysteria2://...` share URL of the peer to the clipboard (a multi-address peer exports its first address; the URL format has no room for more).
+Click **Connect** (add) or **Save** (edit).
 
 ### Outgoing interface per address
 
@@ -221,7 +221,9 @@ Punching fails, with the reason shown, when:
 | **No signalling path** | no signalling path reaches the target |
 | **Target does not support punching** | the target runs a version older than 1.4.0 |
 
-**Link lost** is shown when an established punch drops, **Handshake failed (blocked by a NAT or firewall)** when the opening packets did not get through. The node details list each punched route with its state and reason. Intermediate nodes on the signalling path may run older versions. Punching is not supported through built-in sub-interfaces.
+**Link lost** is shown when an established punch drops, **Handshake failed (blocked by a NAT or firewall)** when the opening packets did not get through. The node details list each punched route with its state and reason. Intermediate nodes on the signalling path may run older versions. Punching works through built-in sub-interfaces, on both sides.
+
+On the target, punched connections use the default route. To use another interface there, select it on the target's [Interfaces](Interfaces#punch-interface) page and click **Use for punching** (shown while **Accept punched connections** is on); it is independent of the IPv4 / IPv6 egress. Changing it closes the punched connections to that node, and the initiators punch again through the new interface. Changing the **Outgoing interface** of a punch route in a node entry likewise punches again.
 
 ### Advanced
 
@@ -236,7 +238,24 @@ Punching fails, with the reason shown, when:
 
 To receive inbound connections, share your node's address + server password with the peer. They add you as an outbound peer on their side.
 
-The server password is in **Edit Local Node** (click this node's name in the list, or select it and click **Edit**), together with the node ID, the hy2 server's listen address, the share host and the TLS certificate. **Export URL** there copies a share URL of this node.
+The server password is in **Edit Local Node** (click this node's name in the list, or select it and click **Edit**), together with the node ID, the hy2 server's listen address, the share host and the TLS certificate. **Export URL** there copies a [node link](#node-links) of this node.
+
+### Node links
+
+A node link is `hy2scale://<base64url JSON>#name`:
+
+| Field | Content |
+|-------|---------|
+| `v` | `1` |
+| `name` | the node ID |
+| `addrs` | `host:port` list: the **Share host** if filled, otherwise this node's public egress addresses (IPv4 / IPv6), with the listen port. Private addresses are never included, nor the browser's host (through a remote session that is the managing node). |
+| `password` | the hy2 server password |
+| `insecure`, `sni` | TLS options; **Skip Verify** is on by default |
+| `punch.via` | only when this node accepts punched connections: the nodes it is connected to |
+
+Export fails with "No public address or punch relay to share" when the link would have neither addresses nor `punch.via`.
+
+**+ Add Node → Import node link** takes the link. It creates the node with all its addresses and, when `punch.via` is present, a punch route whose signalling paths go through the relays the importing node can reach (shortest first, up to 4). When none of them is reachable, the preview says so and only the addresses are imported (a link without addresses cannot be imported then).
 
 ## Selecting and editing
 

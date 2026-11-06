@@ -230,7 +230,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" https://sg-home:5565/scale/api/node
 
 | 方法 | 路径 | 用途 |
 |------|------|------|
-| GET | `/api/interfaces` | 系统接口、子接口、出口网卡和能力信息 |
+| GET | `/api/interfaces` | 系统接口、子接口、出口网卡和能力信息；`punch`（打洞网卡，`""` = 默认路由）和 `punch_enabled`（本节点是否接受打洞连接） |
 | POST | `/api/interfaces` | 创建子接口 |
 | PUT | `/api/interfaces/{name}` | 修改子接口 |
 | DELETE | `/api/interfaces/{name}?replacement=<iface>` | 删除；引用处改为 `replacement` → `{ok, rewritten}` |
@@ -238,6 +238,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" https://sg-home:5565/scale/api/node
 | POST | `/api/interfaces/{name}/renew` | 续租 DHCP |
 | POST | `/api/interfaces/{name}/public-ip` | 重新检测公网地址 |
 | PUT | `/api/egress` | `{ipv4, ipv6}`：直连流量的出口网卡（`""` = 按系统路由） |
+| PUT | `/api/punch-interface` | `{name}`：到本节点的打洞连接在本机一侧使用的接口，可带源地址（`"w2"`、`"eth1/192.0.2.5"`；`""` = 默认路由）。更改会关闭到本节点的打洞连接 |
 | GET / PUT | `/api/settings/public-ip` | `{method: "public" \| "peer+public", interval, servers[]}`（interval ≥ 60 秒） |
 
 子接口请求体：
@@ -453,7 +454,7 @@ GET /api/openvpn/profile?endpoint=<主机>
 | POST | `/api/policy/test` | 对描述的连接做一次判定 |
 | GET | `/api/policy/capabilities` | 本机上系统拦截、心跳、DNS 代理、GeoIP 和网卡动作的可用情况 |
 | GET | `/api/policy/interfaces` | **转发流量** 可以拦截的接口 |
-| GET | `/api/policy/status` | 两层拦截和心跳的当前状态 |
+| GET | `/api/policy/status` | 两层拦截和心跳的当前状态；`repairs`、`last_repair`（unix 秒）和 `last_repaired`：被其他程序删除后又补回的拦截部件 |
 
 策略集请求体：
 

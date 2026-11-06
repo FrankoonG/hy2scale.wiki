@@ -230,7 +230,7 @@ See [Interfaces](Interfaces).
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/api/interfaces` | system interfaces, child interfaces, egress, capability |
+| GET | `/api/interfaces` | system interfaces, child interfaces, egress, capability; `punch` (the punch interface, `""` = default route) and `punch_enabled` (this node accepts punched connections) |
 | POST | `/api/interfaces` | create a child interface |
 | PUT | `/api/interfaces/{name}` | update a child interface |
 | DELETE | `/api/interfaces/{name}?replacement=<iface>` | delete; references are rewritten to `replacement` → `{ok, rewritten}` |
@@ -238,6 +238,7 @@ See [Interfaces](Interfaces).
 | POST | `/api/interfaces/{name}/renew` | renew the DHCP lease |
 | POST | `/api/interfaces/{name}/public-ip` | re-detect the public address |
 | PUT | `/api/egress` | `{ipv4, ipv6}`: interfaces direct traffic leaves through (`""` = system routing) |
+| PUT | `/api/punch-interface` | `{name}`: the interface punched connections to this node use on this side, optionally with a source address (`"w2"`, `"eth1/192.0.2.5"`; `""` = default route). A change closes the punched connections to this node |
 | GET / PUT | `/api/settings/public-ip` | `{method: "public" \| "peer+public", interval, servers[]}` (interval ≥ 60 s) |
 
 Child interface body:
@@ -453,7 +454,7 @@ Condition sets and policy sets; see [Rules](Rules). `/api/rules` no longer exist
 | POST | `/api/policy/test` | evaluate a described connection |
 | GET | `/api/policy/capabilities` | what system capture, heartbeat, DNS proxy, GeoIP and the interface action can do here |
 | GET | `/api/policy/interfaces` | interfaces **Forwarded traffic** can capture from |
-| GET | `/api/policy/status` | state of both capture layers and the heartbeat |
+| GET | `/api/policy/status` | state of both capture layers and the heartbeat; `repairs`, `last_repair` (unix seconds) and `last_repaired`: pieces of the capture put back after another program removed them |
 
 Policy set body:
 

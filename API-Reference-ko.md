@@ -230,7 +230,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" https://sg-home:5565/scale/api/node
 
 | 메서드 | 경로 | 용도 |
 |--------|------|---------|
-| GET | `/api/interfaces` | 시스템 인터페이스, 하위 인터페이스, 출구, 지원 여부 |
+| GET | `/api/interfaces` | 시스템 인터페이스, 하위 인터페이스, 출구, 지원 여부. `punch` (펀칭 인터페이스, `""` = 기본 경로)와 `punch_enabled` (이 노드가 펀칭 연결을 허용하는지) |
 | POST | `/api/interfaces` | 하위 인터페이스 생성 |
 | PUT | `/api/interfaces/{name}` | 하위 인터페이스 수정 |
 | DELETE | `/api/interfaces/{name}?replacement=<iface>` | 삭제. 참조는 `replacement`로 바뀜 → `{ok, rewritten}` |
@@ -238,6 +238,7 @@ curl -sk -H "Authorization: Bearer $TOKEN" https://sg-home:5565/scale/api/node
 | POST | `/api/interfaces/{name}/renew` | DHCP 임대 갱신 |
 | POST | `/api/interfaces/{name}/public-ip` | 공인 주소 다시 감지 |
 | PUT | `/api/egress` | `{ipv4, ipv6}`: 직접 연결 트래픽이 나가는 인터페이스 (`""` = 시스템 라우팅) |
+| PUT | `/api/punch-interface` | `{name}`: 이 노드로 오는 펀칭 연결이 이쪽에서 쓰는 인터페이스. 소스 주소를 붙일 수 있음 (`"w2"`, `"eth1/192.0.2.5"`, `""` = 기본 경로). 바꾸면 이 노드로의 펀칭 연결이 닫힘 |
 | GET / PUT | `/api/settings/public-ip` | `{method: "public" \| "peer+public", interval, servers[]}` (interval ≥ 60초) |
 
 하위 인터페이스 본문:
@@ -453,7 +454,7 @@ GET /api/openvpn/profile?endpoint=<호스트>
 | POST | `/api/policy/test` | 기술한 연결을 평가 |
 | GET | `/api/policy/capabilities` | 이 호스트에서 시스템 가로채기, 하트비트, DNS 프록시, GeoIP, 인터페이스 동작을 쓸 수 있는지 |
 | GET | `/api/policy/interfaces` | **전달 트래픽**이 가로챌 수 있는 인터페이스 |
-| GET | `/api/policy/status` | 두 가로채기 계층과 하트비트의 상태 |
+| GET | `/api/policy/status` | 두 가로채기 계층과 하트비트의 상태. `repairs`, `last_repair` (unix 초), `last_repaired`: 다른 프로그램이 지운 뒤 다시 넣은 가로채기 구성 요소 |
 
 정책 세트 본문:
 

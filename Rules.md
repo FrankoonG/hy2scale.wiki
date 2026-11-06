@@ -387,6 +387,15 @@ Only TCP and UDP are captured; other protocols (ICMP, …) are forwarded by the 
 
 At start hy2scale removes leftover rules before installing new ones.
 
+While installed, the capture is checked on every routing policy rule change and every 10 s. A rule, route, INPUT accept or mangle hook removed by another program is put back and logged (`removed by another program; restored`); `GET /api/policy/status` reports `repairs`, `last_repair` and `last_repaired`.
+
+systemd-networkd removes routing policy rules it did not create when it restarts (`ManageForeignRoutingPolicyRules`, e.g. after an unattended upgrade restarts it). hy2scale puts its rule back; to avoid the short gap, set this in a file under `/etc/systemd/networkd.conf.d/`:
+
+```ini
+[Network]
+ManageForeignRoutingPolicyRules=no
+```
+
 ### Requirements
 
 System traffic capture needs Linux with root or `NET_ADMIN`, working iptables (legacy or nft) and kernel TPROXY. In a container use host networking; in bridge mode only the container's own traffic would be seen. Unavailable sections show one of: *Not supported on this platform*, *Requires root / NET_ADMIN*, *iptables unavailable*, *Kernel TPROXY unavailable*. The listeners are bound to `127.0.0.99` / `[::1]` (ports 12390–12393) and are not reachable from other hosts.

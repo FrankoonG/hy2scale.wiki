@@ -16,7 +16,7 @@ By default only physical NICs and sub-interfaces are shown. **Show hidden networ
 
 | Column | Content |
 |--------|---------|
-| **Name** | interface name, type badge, and tags: **Built-in** and **VLAN n** (sub-interfaces), **Disabled**, **Down**, **Wireless**, **WAN** / **LAN** ([UniFi OS](#unifi-os)) |
+| **Name** | interface name, type badge, and tags: **Built-in** and **VLAN n** (sub-interfaces), **Disabled**, **Down**, **Wireless**, **WAN** / **LAN** ([UniFi OS](#unifi-os)), **Punch** ([punch interface](#punch-interface)) |
 | **Address** | one line per family (IPv4, IPv6) with the primary address; `+N` when there are more; **Acquiring** while DHCP / SLAAC is still running, **Failed** when it failed. The egress badge (`v4` / `v6`) sits on the line of the family this interface is the egress for. |
 | **Public IP** | the detected public address per family; **Direct** when it is an address of the interface itself (no NAT); **Unavailable** when detection failed (hover for the error); `—` for interfaces that are not checked |
 
@@ -43,7 +43,7 @@ The topology draws the path from each interface to the internet:
 
 - **Internet** at one end, with the public IPv4 / IPv6 of the current egress (**No egress** when neither family is provided)
 - gateway boxes: **IPv4 gateway** / **IPv6 gateway**, **Direct IPv4** / **Direct IPv6** for an interface that holds a public address with no gateway, or **No uplink**
-- a frame titled with this node's name, holding one card per interface (addresses and public IPs); sub-interfaces sit under their parent, joined to it by a bracket that carries the VLAN tag
+- a frame titled with this node's name, holding one card per interface (addresses, public IPs and tags such as **Punch**); sub-interfaces sit under their parent, joined to it by a bracket that carries the VLAN tag
 - the IPv4 and IPv6 egress paths, each in its own colour (legend: **IPv4 egress**, **IPv6 egress**)
 
 Toolbar:
@@ -78,6 +78,15 @@ The egress badge turns to a warning colour when the egress is unhealthy; hover i
 | **Public IP detection failed** | no public address could be detected |
 
 The egress public IPs are sent to the other nodes; they appear in the **Egress IP** column on their Nodes page and place the node in the [map view](Nodes#map-view). An unusable egress is also listed under **Attention** on the [Overview](Overview).
+
+## Punch interface
+
+The interface [hole-punched connections](Nodes#hole-punching) to this node use on this side. By default they use the default route.
+
+- To choose one, select an interface and click **Use for punching**; **Stop using for punching** goes back to the default route. Both are shown only while **Settings → Network → Accept punched connections** is on, and only for an interface that is up and has an address. Built-in sub-interfaces can be chosen.
+- The chosen interface carries a **Punch** tag in the list and the topology.
+- Changing it closes the punched connections to this node; the initiators punch again through the new interface.
+- It is independent of the IPv4 / IPv6 egress.
 
 ## Public IP detection
 
@@ -126,7 +135,7 @@ With rows selected:
 | Selection | Actions |
 |-----------|---------|
 | any | **Refresh public IP** (interfaces that are checked) |
-| one interface | **Set as IPv4 egress** / **Set as IPv6 egress**, or **Clear IPv4 egress** / **Clear IPv6 egress** |
+| one interface | **Set as IPv4 egress** / **Set as IPv6 egress**, or **Clear IPv4 egress** / **Clear IPv6 egress**; **Use for punching** / **Stop using for punching** ([punch interface](#punch-interface)) |
 | sub-interfaces | **Enable**, **Disable**, **Renew lease** (DHCP), **Delete**; **Edit** for a single one |
 | one NIC | **Add sub-interface** goes straight to the dialog for that NIC |
 
@@ -134,7 +143,7 @@ Bulk actions apply to a selection of one kind (NICs or sub-interfaces). The name
 
 ### Deleting
 
-The delete dialog lists the **References** to the sub-interface — the egress (`Egress · IPv4`) and node addresses that use it (`Node fra-1 · 203.0.113.7:5565#wan-b`) — and requires a **Replacement interface**. **Delete** stays disabled until one is chosen; every reference is then rewritten to the replacement.
+The delete dialog lists the **References** to the sub-interface — the egress (`Egress · IPv4`), the punch interface (`Punch interface`) and node addresses that use it (`Node fra-1 · 203.0.113.7:5565#wan-b`) — and requires a **Replacement interface**. **Delete** stays disabled until one is chosen; every reference is then rewritten to the replacement.
 
 ## Details
 
@@ -151,7 +160,7 @@ Buttons: for a sub-interface **Delete**, **Renew lease** (DHCP), **Enable** / **
 
 ## Using interfaces for node connections
 
-On the [Nodes](Nodes) page, each address of a peer can be sent through a chosen interface or source address ([Outgoing interface per address](Nodes#outgoing-interface-per-address)). The picker lists the interfaces that are up, including sub-interfaces under their parent NIC. Hysteria 2 connections and port hopping work through built-in sub-interfaces; hole punching does not.
+On the [Nodes](Nodes) page, each address of a peer can be sent through a chosen interface or source address ([Outgoing interface per address](Nodes#outgoing-interface-per-address)). The picker lists the interfaces that are up, including sub-interfaces under their parent NIC. Hysteria 2 connections, port hopping and hole punching work through built-in sub-interfaces.
 
 Deleting a sub-interface rewrites such node addresses to the replacement interface.
 
