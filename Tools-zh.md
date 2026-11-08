@@ -56,6 +56,8 @@ TCP ping 在任何环境都能用。ICMP 需要 ICMP socket：内核允许时（
 
 点击 **连接** 会在浏览器中打开本节点的交互式 shell（xterm.js，经 WebSocket 传输）。shell 依次取 `$SHELL`、`/bin/bash`、`/bin/sh`，以 hy2scale 进程的权限运行，在 Docker 镜像中即容器内的 root。状态标记显示 **已连接**、**连接中…**、**未连接**、“会话已结束（退出码 N）”或“连接失败”。
 
+快捷键：**Ctrl+C**（⌘C）复制选中的文本；没有选中时作为 ^C 发给 shell。**Ctrl+V**（⌘V）粘贴。**Ctrl+Shift+A**（⌘A）全选；单独的 Ctrl+A 仍是 shell 的行首。
+
 点击 **断开**、关闭页面或连接中断都会结束 shell。终端尺寸跟随浏览器窗口。需要镜像中存在 `/dev/ptmx` 和 shell，否则该标签页标记为不可用。
 
 > 终端提供对主机或容器的完整 shell 权限。和 Web 界面的其他功能一样，所有已登录的管理会话都可以使用它，请妥善保管管理员密码。

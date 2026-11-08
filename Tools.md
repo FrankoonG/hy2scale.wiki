@@ -56,6 +56,8 @@ The result shows the average rate in Mbps, **Transferred**, **Elapsed**, a progr
 
 **Connect** opens an interactive shell on the node in the browser (xterm.js over a WebSocket). The shell is `$SHELL`, else `/bin/bash`, else `/bin/sh`, and runs with the privileges of the hy2scale process — inside the Docker image that is root in the container. The status badge shows **Connected**, **Connecting…**, **Disconnected**, *Session ended (exit N)* or *Connection failed*.
 
+Keys: **Ctrl+C** (⌘C) copies the selected text; without a selection it goes to the shell as ^C. **Ctrl+V** (⌘V) pastes. **Ctrl+Shift+A** (⌘A) selects everything; plain Ctrl+A stays the shell's line start.
+
 **Disconnect**, closing the page or losing the connection ends the shell. The terminal follows the browser window size. It needs `/dev/ptmx` and a shell in the image; otherwise the tab is marked unavailable.
 
 > The terminal gives full shell access to the host or container. It is available to every logged-in admin session, like the rest of the web UI; protect the admin password accordingly.

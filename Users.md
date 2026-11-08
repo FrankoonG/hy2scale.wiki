@@ -174,6 +174,8 @@ Click a user row to open the details dialog.
 
 Devices are grouped by protocol and client IP. **Kick** disconnects the device and blocks it from reconnecting for 60 seconds.
 
+The dialog's footer has the same actions as a single selected row: enable / disable, reset traffic, share, delete (leave for a shared user) and, for a shared user, delete everywhere.
+
 **Proxies** tab: the user's share links for Hysteria 2 (`hysteria2://`), Shadowsocks (`ss://`), Trojan (`trojan://`), SOCKS5 and HTTP. Click a link to copy it; hover to show a QR code.
 
 The **Edit** button in the footer opens the edit dialog.
