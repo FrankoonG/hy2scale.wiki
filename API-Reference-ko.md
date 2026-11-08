@@ -555,7 +555,7 @@ GET /api/openvpn/profile?endpoint=<호스트>
 
 | 메서드 | 경로 | 필드 |
 |--------|------|--------|
-| GET / PUT | `/api/settings/node` | `dns`, `path_loss_grace_s`, `max_nested_depth`, `max_response_nodes`, `max_cache_entries`, `max_response_bytes`, `max_fetch_fan_out`, `accept_punch`, `relay_admin_passthrough`, `dns_resolver_enabled`, `dns_resolver_cache_ttl`, `dns_resolver_negative_ttl`, `dns_resolver_cache_size`, `dns_resolver_query_timeout_ms` |
+| GET / PUT | `/api/settings/node` | `dns`, `path_loss_grace_s`, `max_nested_depth`, `max_response_nodes`, `max_cache_entries`, `max_response_bytes`, `max_fetch_fan_out`, `accept_punch`, `accept_shared_users`, `auto_update_enabled`, `auto_update_time` (`HH:MM`), `auto_update_from_peers`, `relay_admin_passthrough`, `dns_resolver_enabled`, `dns_resolver_cache_ttl`, `dns_resolver_negative_ttl`, `dns_resolver_cache_size`, `dns_resolver_query_timeout_ms` |
 | GET / PUT | `/api/settings/web` | `listen`, `base_path`(둘 다 재시작 필요), `https_cert_id`, `session_timeout_h`. `force_https`는 항상 `true` |
 | GET / PUT | `/api/settings/ui` | 위의 모든 필드와 `public_ip`를 한 객체로 |
 

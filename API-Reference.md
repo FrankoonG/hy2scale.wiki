@@ -555,7 +555,7 @@ See [Tools](Tools). The tests stream `application/x-ndjson` (one JSON event per 
 
 | Method | Path | Fields |
 |--------|------|--------|
-| GET / PUT | `/api/settings/node` | `dns`, `path_loss_grace_s`, `max_nested_depth`, `max_response_nodes`, `max_cache_entries`, `max_response_bytes`, `max_fetch_fan_out`, `accept_punch`, `relay_admin_passthrough`, `dns_resolver_enabled`, `dns_resolver_cache_ttl`, `dns_resolver_negative_ttl`, `dns_resolver_cache_size`, `dns_resolver_query_timeout_ms` |
+| GET / PUT | `/api/settings/node` | `dns`, `path_loss_grace_s`, `max_nested_depth`, `max_response_nodes`, `max_cache_entries`, `max_response_bytes`, `max_fetch_fan_out`, `accept_punch`, `accept_shared_users`, `auto_update_enabled`, `auto_update_time` (`HH:MM`), `auto_update_from_peers`, `relay_admin_passthrough`, `dns_resolver_enabled`, `dns_resolver_cache_ttl`, `dns_resolver_negative_ttl`, `dns_resolver_cache_size`, `dns_resolver_query_timeout_ms` |
 | GET / PUT | `/api/settings/web` | `listen`, `base_path` (both need a restart), `https_cert_id`, `session_timeout_h`; `force_https` is always `true` |
 | GET / PUT | `/api/settings/ui` | all of the above plus `public_ip` in one object |
 

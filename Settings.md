@@ -135,6 +135,12 @@ The node checks the project's latest GitHub release and the button follows the j
 
 **Latest** shows the newest release, with *up to date* when it matches. Progress is shared by all open admin sessions. The sidebar version badge marks a new version too; its menu offers the same button, **Upload package** and a link to these settings.
 
+### Automatic update
+
+Off by default. When on, the node looks for a new stable release once a day at **Update time** (node local time); within an hour of that time it tries again every 10 minutes if an attempt fails. A new release is downloaded, must be an official build, is installed and the node restarts. The card shows the last run.
+
+**Fetch from updated nodes**: when the release cannot be fetched (for example GitHub is unreachable), the node takes it from a node it reaches that already runs a newer stable release, over the fastest path first. The other node serves its binary only over the mesh, only as an official build of the same platform; the binary is checked as an online update is.
+
 ### Upload package
 
 **Upload Package (.tar.gz)** installs a release archive `hy2scale-<platform>.tar.gz` (`.tar.gz` / `.tgz`). The binary in it must match the current platform.

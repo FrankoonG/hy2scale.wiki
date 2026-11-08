@@ -555,7 +555,7 @@ GET /api/openvpn/profile?endpoint=<主机>
 
 | 方法 | 路径 | 字段 |
 |------|------|------|
-| GET / PUT | `/api/settings/node` | `dns`、`path_loss_grace_s`、`max_nested_depth`、`max_response_nodes`、`max_cache_entries`、`max_response_bytes`、`max_fetch_fan_out`、`accept_punch`、`relay_admin_passthrough`、`dns_resolver_enabled`、`dns_resolver_cache_ttl`、`dns_resolver_negative_ttl`、`dns_resolver_cache_size`、`dns_resolver_query_timeout_ms` |
+| GET / PUT | `/api/settings/node` | `dns`、`path_loss_grace_s`、`max_nested_depth`、`max_response_nodes`、`max_cache_entries`、`max_response_bytes`、`max_fetch_fan_out`、`accept_punch`、`accept_shared_users`、`auto_update_enabled`、`auto_update_time`（`HH:MM`）、`auto_update_from_peers`、`relay_admin_passthrough`、`dns_resolver_enabled`、`dns_resolver_cache_ttl`、`dns_resolver_negative_ttl`、`dns_resolver_cache_size`、`dns_resolver_query_timeout_ms` |
 | GET / PUT | `/api/settings/web` | `listen`、`base_path`（两者需要重启）、`https_cert_id`、`session_timeout_h`；`force_https` 始终为 `true` |
 | GET / PUT | `/api/settings/ui` | 以上全部字段加上 `public_ip`，合并为一个对象 |
 
