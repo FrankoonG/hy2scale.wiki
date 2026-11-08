@@ -16,6 +16,7 @@ Network, DNS and Nested settings apply as soon as they are saved (*Saved — app
 |-------|-------------|
 | Allow password-less admin via relay | admin requests that arrive over an authenticated peer relay (remote management from another node) skip login. Off by default. |
 | Accept punched connections | nodes that reach this one through the mesh may set up a direct hole-punched connection (see [Nodes → Hole punching](Nodes#hole-punching)). Off by default. |
+| Accept shared users | other nodes may share users to this one (see [Users → Shared users](Users#shared-users)). Off by default; users already shared here keep syncing when it is off. |
 | No-path grace | how long a Quality / Aggregate connection survives without any working path to its exit before it is closed. 3–300 s, default 15 s. |
 
 ### Public IP Detection

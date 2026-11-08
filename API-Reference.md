@@ -417,15 +417,13 @@ Body:
 
 ### Shared users
 
-A user can be pushed from this node (the manager) to other nodes over the mesh. The targets must have relay trust on (**Allow password-less admin via relay**).
-
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/api/users/{id}/share` | targets and their sync state (`?refresh=0` skips asking the targets) |
-| PUT | `/api/users/{id}/share` | `{"targets": ["jp", "jp/jp-r1"]}` (at most 64) |
-| POST | `/api/users/{id}/detach` | on a target: turn a received user into a local one |
+| POST | `/api/users/{id}/share` | `{"chain": ["jp"], "token": "…"}`: share to the node at the end of `chain`; `token` is a session of that node (not needed with its relay trust) |
+| DELETE | `/api/users/{id}` | on a shared user: leave (this node only) |
+| POST | `/api/users/{id}/delete-everywhere` | delete it on every member |
 
-Share state per target: `synced`, `pending`, `error`, `conflict`, with `rev` and the target's `traffic_used`. On a target, a received user carries `shared_from`; only its exit fields can be changed there (other changes answer `403`).
+A shared user in `GET /api/users` carries `shared`: `members` (`name`, `self`, `used`, `state` = `synced` / `pending` / `error` / `unreachable`, `error`), `total_used` and `period_start`; its `traffic_used` is the total. The target of a share needs `accept_shared_users` (settings) on.
 
 ## Sessions
 
@@ -612,6 +610,6 @@ Proxies the web UI and API of a node reachable through the mesh (the chain of pe
 | GET | `/api/build-id` | `{build_id}` of the served UI; open tabs reload when it changes |
 | GET | `/api/internal/peers` | peer list for reverse nested discovery (relay protocol) |
 | POST | `/api/relay-passthrough-token` | token for a node arriving through the relay with relay trust on; `404` on the public listener |
-| GET / PUT / DELETE | `/api/shared-users/{manager}/{id}` | shared-user pushes from a manager node; relay only, needs relay trust |
+| POST | `/api/shared-users/{join,sync,delete}` | shared-user exchange between nodes; relay only (join: needs relay trust or a session; sync / delete: signed) |
 
 The relay-only endpoints are part of the inter-node protocol and are not meant for automation.

@@ -188,16 +188,18 @@ The **Edit** button in the footer opens the edit dialog.
 - With **Overwrite duplicates** on, users with the same username are updated; otherwise they are skipped.
 - The file contains the users' passwords. Keep it private.
 
-## Shared users (API)
+## Shared users
 
-A user can be owned by one node (the manager) and pushed to other nodes through the mesh. There is no UI for this yet; it is configured through the API.
+A user can be shared with other nodes. Every node holding it (a **member**) is equal: any member can edit it, share it on and delete it. Each member keeps its own exit.
 
-- `PUT /api/users/{id}/share` with `{"targets": ["tokyo-1", "hk-1/seoul"]}` sets the target nodes (relay chains) and pushes the user. `GET /api/users/{id}/share` shows each target's state (`synced`, `pending`, `error`, `conflict`) and its traffic.
-- The manager decides everything except the exit: password, proxy auth, limits, rate limits, expiry, enabled state, node access, internal addresses, traffic reset. Each target chooses its own exit; a new shared user starts with a direct exit.
-- Changes, enable / disable and manual traffic resets on the manager are pushed immediately; unreachable targets are retried every 30 seconds.
-- A target only accepts pushes when it trusts relay management (relay trust on, the same condition as remote management without a password).
-- On a target, only the exit can be edited. `POST /api/users/{id}/detach` turns a shared user into a local user.
-- Traffic is counted per node; each node applies the limit and the periodic reset on its own.
+- **Share**: select one user, **Share to…**, pick a node. Nodes offered: they turned on **Accept shared users** (Settings → Network), run 1.4.4 or later, and this browser can manage them (key badge: relay trust or a login there). Only this first share needs that access.
+- **Sync**: members keep each other in step over the mesh, with no relay trust needed. Edits to different fields made at the same time are all kept; for the same field the later edit wins.
+- **Exit on a new member**: the last node of the sharer's first exit, through every path the new member knows to it (fastest first, quality mode); that node name alone when it knows no path yet; direct when the sharer's user is direct or uses a rule set.
+- **Traffic**: each member counts its own traffic; the user's usage is the total over all members, and the limit applies to the total. Periodic resets happen at 00:00 UTC on the period boundary, the same moment on every member. A manual reset on any member resets it everywhere.
+- **Leave**: deleting a shared user removes it from this node only.
+- **Delete everywhere**: removes it from every member. A member that is offline at the time is told once it is back.
+- The details show the members, their sync state and each member's traffic.
+- Shared users never pass through node access by user: the access client cannot receive them.
 
 ## API
 

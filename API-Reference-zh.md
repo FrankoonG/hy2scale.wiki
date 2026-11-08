@@ -417,15 +417,13 @@ GET /api/openvpn/profile?endpoint=<主机>
 
 ### 共享用户
 
-用户可以从本节点（管理节点）经网格推送到其他节点。目标节点必须开启 relay 信任（**允许 relay 远程免密访问**）。
-
 | 方法 | 路径 | 用途 |
-|------|------|------|
-| GET | `/api/users/{id}/share` | 各目标及其同步状态（`?refresh=0` 不向目标查询） |
-| PUT | `/api/users/{id}/share` | `{"targets": ["jp", "jp/jp-r1"]}`（最多 64 个） |
-| POST | `/api/users/{id}/detach` | 在目标节点上：把收到的用户转为本地用户 |
+|--------|------|---------|
+| POST | `/api/users/{id}/share` | `{"chain": ["jp"], "token": "…"}`：分享给 `chain` 末端的节点；`token` 为该节点的会话（对方开启 relay 信任时不需要） |
+| DELETE | `/api/users/{id}` | 对共享用户：退出（仅本节点） |
+| POST | `/api/users/{id}/delete-everywhere` | 在所有成员上删除 |
 
-每个目标的共享状态：`synced`、`pending`、`error`、`conflict`，并带有 `rev` 和目标节点上的 `traffic_used`。在目标节点上，收到的用户带有 `shared_from`，只能修改其出口相关字段（其他修改返回 `403`）。
+`GET /api/users` 中的共享用户带有 `shared`：`members`（`name`、`self`、`used`、`state` = `synced` / `pending` / `error` / `unreachable`、`error`）、`total_used` 和 `period_start`；其 `traffic_used` 为总用量。分享的目标需要开启设置 `accept_shared_users`。
 
 ## 会话
 
@@ -612,6 +610,6 @@ PUT 接受任意字段子集，返回 `{status, note}`，`note` 说明是否需�
 | GET | `/api/build-id` | 当前界面的 `{build_id}`；变化时已打开的页面会自动刷新 |
 | GET | `/api/internal/peers` | 供反向嵌套发现使用的对端列表（中继协议） |
 | POST | `/api/relay-passthrough-token` | 为经中继到达、且本节点开启了 relay 信任的节点签发令牌；在公网监听端口上返回 `404` |
-| GET / PUT / DELETE | `/api/shared-users/{manager}/{id}` | 管理节点推送共享用户；仅限中继，需要 relay 信任 |
+| POST | `/api/shared-users/{join,sync,delete}` | 节点间交换共享用户；仅限中继（join：需要 relay 信任或会话；sync / delete：签名） |
 
 仅限中继的接口属于节点间协议的一部分，不适合用于自动化。

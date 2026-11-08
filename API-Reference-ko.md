@@ -417,15 +417,13 @@ GET /api/openvpn/profile?endpoint=<호스트>
 
 ### 공유 사용자
 
-사용자를 이 노드(관리 노드)에서 메시를 통해 다른 노드로 푸시할 수 있습니다. 대상 노드는 릴레이 신뢰(**릴레이 경유 무인증 관리 허용**)가 켜져 있어야 합니다.
-
 | 메서드 | 경로 | 용도 |
 |--------|------|---------|
-| GET | `/api/users/{id}/share` | 대상과 동기화 상태 (`?refresh=0`이면 대상에 묻지 않음) |
-| PUT | `/api/users/{id}/share` | `{"targets": ["jp", "jp/jp-r1"]}` (최대 64개) |
-| POST | `/api/users/{id}/detach` | 대상 노드에서: 받은 사용자를 로컬 사용자로 전환 |
+| POST | `/api/users/{id}/share` | `{"chain": ["jp"], "token": "…"}`: `chain` 끝의 노드에 공유. `token`은 그 노드의 세션(그 노드가 릴레이를 신뢰하면 불필요) |
+| DELETE | `/api/users/{id}` | 공유 사용자: 나가기(이 노드에서만) |
+| POST | `/api/users/{id}/delete-everywhere` | 모든 멤버에서 삭제 |
 
-대상별 공유 상태: `synced`, `pending`, `error`, `conflict`이며 `rev`와 대상 쪽 `traffic_used`가 함께 옵니다. 대상 노드에서 받은 사용자에는 `shared_from`이 있고, 그곳에서는 출구 관련 필드만 바꿀 수 있습니다(다른 변경은 `403`).
+`GET /api/users`의 공유 사용자에는 `shared`가 있습니다: `members`(`name`, `self`, `used`, `state` = `synced` / `pending` / `error` / `unreachable`, `error`), `total_used`, `period_start`. 이때 `traffic_used`는 합계입니다. 공유 대상은 설정 `accept_shared_users`가 켜져 있어야 합니다.
 
 ## 세션
 
@@ -612,6 +610,6 @@ PUT은 필드의 일부만 받아도 되며 `{status, note}`로 응답합니다.
 | GET | `/api/build-id` | 제공 중인 UI의 `{build_id}`. 바뀌면 열린 탭이 새로고침됨 |
 | GET | `/api/internal/peers` | 역방향 중첩 발견용 피어 목록 (릴레이 프로토콜) |
 | POST | `/api/relay-passthrough-token` | 릴레이로 도착한 노드에 토큰 발급(이 노드의 릴레이 신뢰가 켜진 경우). 공개 수신 포트에서는 `404` |
-| GET / PUT / DELETE | `/api/shared-users/{manager}/{id}` | 관리 노드의 공유 사용자 푸시. 릴레이 전용, 릴레이 신뢰 필요 |
+| POST | `/api/shared-users/{join,sync,delete}` | 노드 간 공유 사용자 교환. 릴레이 전용(join: 릴레이 신뢰 또는 세션 필요, sync / delete: 서명) |
 
 릴레이 전용 엔드포인트는 노드 간 프로토콜의 일부이며 자동화용이 아닙니다.
