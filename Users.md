@@ -194,7 +194,7 @@ The **Edit** button in the footer opens the edit dialog.
 
 A user can be shared with other nodes. Every node holding it (a **member**) is equal: any member can edit it, share it on and delete it. Each member keeps its own exit.
 
-- **Share**: select one user, **Share to…**, pick a node. Nodes offered: they turned on **Accept shared users** (Settings → Network), run 1.4.4 or later, and this browser can manage them (key badge: relay trust or a login there). Only this first share needs that access.
+- **Share**: select one user, **Share to…**, pick a node. Every node this node can manage is listed with its state: nodes that did not turn on **Accept shared users** (Settings → Network) are marked, with a way to their remote management; nodes before 1.4.4 cannot be picked. A node without relay trust for this node asks for a sign-in: this browser's credentials are tried first, then the dialog asks for them. Only this first share needs that access.
 - **Sync**: members keep each other in step over the mesh, with no relay trust needed. Edits to different fields made at the same time are all kept; for the same field the later edit wins.
 - **Exit on a new member**: the last node of the sharer's first exit, through every path the new member knows to it (fastest first, quality mode); that node name alone when it knows no path yet; direct when the sharer's user is direct or uses a rule set.
 - **Traffic**: each member counts its own traffic; the user's usage is the total over all members, and the limit applies to the total. Periodic resets happen at 00:00 UTC on the period boundary, the same moment on every member. A manual reset on any member resets it everywhere.
