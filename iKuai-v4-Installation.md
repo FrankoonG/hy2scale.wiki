@@ -205,6 +205,8 @@ If it won't connect (the Hy2Scale log shows `refusing INFORMATIONAL ... in state
 - **Local ID** on iKuai must equal the username exactly
 - Username / password match the Hy2Scale user, and the CA is `ikuai`
 
+If the line is connected but shows **Line check failed** (线路检测失败): Hy2Scale does not answer ping through the tunnel, so any check mode that includes PING always fails, and iKuai then leaves the line out of its split rules. Set **Line Check** (线路检测) to **HTTP + Gateway** or **HTTP**.
+
 ## L2TP and OpenVPN clients
 
 iKuai's own L2TP and OpenVPN clients (**VPN → L2TP / OpenVPN → Client**) can also dial Hy2Scale; use the container IP as the server address.

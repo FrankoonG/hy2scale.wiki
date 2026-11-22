@@ -205,6 +205,8 @@ K/RZgke/IHYtAHFOK5LhVdwlJ7ZrIUSPjmoqrWHepX7W2spFimrbRz3+FSEC
 - **本地标识** 必须与用户名完全一致
 - 用户名 / 密码与 Hy2Scale 用户一致，CA 为 `ikuai`
 
+已连接但线路显示 **线路检测失败** 时：Hy2Scale 不回应经隧道发出的 ping，所以含 PING 的检测方式总会失败，iKuai 随后会把这条线路排除在分流规则之外。把 **线路检测** 改为 **HTTP + 网关** 或 **HTTP** 即可。
+
 ## L2TP 和 OpenVPN 客户端
 
 iKuai 自带的 L2TP 和 OpenVPN 客户端（**虚拟专网 → L2TP / OpenVPN → 客户端**）同样可以拨入 Hy2Scale，服务器地址填容器 IP。

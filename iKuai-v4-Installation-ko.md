@@ -205,6 +205,8 @@ iKuai 쪽에서는 **VPN → IKEv2/IPsec → IKEv2/IPsec Client**로 이동해 �
 - iKuai의 **Local ID**는 사용자명과 정확히 일치해야 함
 - 사용자명 / 비밀번호가 Hy2Scale 사용자와 일치하고 CA가 `ikuai`인지
 
+연결은 되었는데 회선에 **회선 검사 실패**(线路检测失败)가 표시될 때: Hy2Scale은 터널을 통한 ping에 응답하지 않으므로 PING이 포함된 검사 방식은 항상 실패하고, iKuai는 이 회선을 분류 규칙에서 제외합니다. **회선 검사**(线路检测)를 **HTTP + 게이트웨이** 또는 **HTTP**로 바꾸면 됩니다.
+
 ## L2TP 및 OpenVPN 클라이언트
 
 iKuai의 L2TP 및 OpenVPN 클라이언트(**VPN → L2TP / OpenVPN → Client**)도 Hy2Scale에 연결할 수 있으며, 서버 주소는 컨테이너 IP를 사용합니다.
