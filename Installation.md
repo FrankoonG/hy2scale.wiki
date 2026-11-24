@@ -6,7 +6,7 @@ HY2 SCALE is a single binary with an embedded web UI. Run it as a Docker contain
 
 ## Requirements
 
-- A Linux host: Docker, or systemd for the native install. Native binaries: `amd64`, `arm64`, `armv7`, `mips64le`, `mipsle-softfloat`; Docker image and iKuai package: `amd64`, `arm64`.
+- A Linux host: Docker, or systemd for the native install. Native binaries: `amd64`, `386`, `arm64`, `armv7`, `armv6`, `armv5`, `mips64le`, `mips64`, `mipsle-softfloat`, `mips-softfloat`, `riscv64`, `loong64`; Docker image and iKuai package: `amd64`, `arm64`.
 - The mesh, the proxies (SOCKS5, HTTP, Shadowsocks, Trojan) and the VPN servers (WireGuard, L2TP/IPsec, IKEv2, OpenVPN) run in userspace. They need no capabilities, no `/dev/net/tun`, no `/dev/ppp` and no kernel modules; port mapping is enough.
 - [Rules](Rules) apply to proxy and VPN users in every mode.
 - Only these features need more:
@@ -57,7 +57,7 @@ The installer detects the architecture, downloads the release tarball, verifies 
 | `HY2SCALE_VERSION` | latest release | Release tag to install, e.g. `v1.4.2` |
 | `HY2SCALE_DATA_DIR` | `/var/lib/hy2scale` | Data directory |
 | `HY2SCALE_BIN` | `/usr/local/bin/hy2scale` | Binary path |
-| `HY2SCALE_PLATFORM` | `auto` | `linux` or `unifios` instead of detecting the platform |
+| `HY2SCALE_PLATFORM` | `auto` | `linux`, `unifios` or `openwrt` instead of detecting the platform |
 
 Uninstall with `curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sudo sh -s -- --uninstall`. The data directory is kept.
 
@@ -94,6 +94,65 @@ It detects UniFi OS and installs everything under `/data/hy2scale`, which surviv
 | `/data/hy2scale/manage.sh uninstall --purge` | also deletes `/data/hy2scale` |
 
 Interfaces follow the gateway's network configuration; see [Interfaces](Interfaces#unifi-os).
+
+### OpenWrt
+
+On OpenWrt 21.02 or later, and firmware built on it (ImmortalWrt, iStoreOS and others), run as root:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sh
+```
+
+It installs two packages from the release with the system's package manager, opkg or apk (OpenWrt 25.12 and later), and starts the service:
+
+| Package | Contents |
+|---|---|
+| `hy2scale` | the binary, the service `/etc/init.d/hy2scale`, the settings `/etc/config/hy2scale` |
+| `luci-app-hy2scale` | **Services → hy2scale** in LuCI |
+
+Find the router's architecture: it is the last line of `opkg print-architecture`, or the output of `apk --print-arch`.
+
+- **`x86_64`:** the packages are attached to each release on [Releases](https://github.com/FrankoonG/hy2scale/releases).
+- **Any other architecture:** use the `openwrt-packages-all` artifact of the release build. It is linked in the release notes, needs a GitHub sign-in to download, and is kept for 90 days. The release's `openwrt-sha256.txt` lists the checksums of every package.
+- **Installing from a folder:** copy the two files for your architecture to a directory on the router. Then either install them with the commands below, or run the script with `HY2SCALE_VERSION=vX.Y.Z HY2SCALE_PKG_DIR=<directory>`. The script checks the files against `openwrt-sha256.txt`.
+
+```bash
+opkg update && opkg install ./hy2scale_*.ipk ./luci-app-hy2scale_*.ipk                     # opkg
+apk update && apk add --allow-untrusted ./hy2scale-*.apk ./luci-app-hy2scale-*.apk          # apk
+```
+
+Then enable the service under **Services → hy2scale**, or with `uci set hy2scale.main.enabled=1; uci commit hy2scale; /etc/init.d/hy2scale start`.
+
+**Services → hy2scale** shows:
+
+- the status: version, memory, uptime, and whether iptables and TUN are available;
+- start / stop / restart, **Open web UI**, and **Reset sign-in** (the web UI login goes back to `admin` / `admin`);
+- the settings below;
+- the ports the node listens on, with **Allow on WAN**;
+- the log (also `logread -e hy2scale`).
+
+| Option | Default | Description |
+|---|---|---|
+| `enabled` | `0` | Run the service (the install script sets `1`) |
+| `data_dir` | `/etc/hy2scale` | Data directory |
+| `ui_port` | | Web UI port; overrides **Settings → Web** |
+| `base_path` | | Web UI base path; overrides **Settings → Web** |
+| `mem_limit` | | Soft memory limit in MiB (`GOMEMLIMIT`) |
+| `wan_ui` | `0` | Allow the web UI port from WAN |
+| `wan_port` | | Ports allowed from WAN, e.g. `5565/udp`, `20000-20100/udp`, `8443/tcp`, `1194/any` |
+
+- **Firewall:**
+  - The LAN zone accepts everything by default.
+  - For nodes and clients on the internet, list their ports in `wan_port`, for example the Hysteria 2 server's UDP port. The service keeps one firewall rule per entry, named `hy2scale …`.
+  - Remote access ports let their visitor in with a temporary rule of their own.
+- **Dependencies:** the package pulls in `kmod-tun`, `iptables-nft` and the iptables modules that system capture and port hopping need (TPROXY, connmark, ipset, nat).
+- **Data and sysupgrade:** the configuration, node ID and certificates in `/etc/hy2scale` are kept across a sysupgrade. The audit log and history are not.
+- **Resources:**
+  - The binary is about 30 MB. The node uses about 25 MB of RAM when idle, more with peers and traffic. A device with 256 MB of RAM or less should set `mem_limit`.
+  - **Settings → Upgrade** stores the new binary in `<data_dir>/bin/`, which takes another 30 MB of flash.
+- **Upgrade and removal:**
+  - Upgrade by running the script again, or by installing newer packages.
+  - Uninstall with `opkg remove luci-app-hy2scale hy2scale` or `apk del luci-app-hy2scale hy2scale`. The data directory is kept.
 
 ### iKuai v4
 
@@ -180,7 +239,7 @@ All listen addresses are configurable; the values above are the defaults offered
 | Child interfaces | ✅ | ❌ |
 | Port hopping | ✅ | with `NET_ADMIN` |
 
-The version badge under the logo in the sidebar turns red and shows **Limited** when the process has no `NET_ADMIN`. This affects only the features in the table above that need it.
+Without `NET_ADMIN`, only the features in the table above that need it are unavailable; each shows its reason where it is greyed out.
 
 ## Environment Variables
 
@@ -242,7 +301,7 @@ docker stop hy2scale && docker rm hy2scale
 Or upgrade in place from **Settings → Upgrade** (**Online Update** from GitHub Releases, or **Upload Package (.tar.gz)**):
 
 - The new binary is stored in `/data/bin/` and survives container recreation. At start the image's binary hands over to it while it is newer than the image; once the image is the same version or newer, the stored binary is removed.
-- A stored binary that fails to start three times in a row is abandoned and the image's version runs.
+- A stored binary that ends abnormally (a crash) three starts in a row is abandoned and the image's version runs; a normal stop or restart does not count. Before that, the config is copied to `config.yaml.rollback-<version>`, because the older version rewrites the config in its own form. The log and the Overview point to that copy; restore or delete it yourself.
 - Releases are signed. A node running an official build warns before installing a package that is unsigned or has an invalid signature (**Settings → About** shows the build origin).
 - Remote nodes can be upgraded from the **Remote** dialog on the [Nodes](Nodes) page.
 

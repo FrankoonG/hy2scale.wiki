@@ -156,6 +156,40 @@ Opened from a list row, or from **Details** in the path panel.
 - history of the path: **Latency**, **Online**, **Tx peak** and **Rx peak** at 1-minute, 1-hour or 1-day resolution
 - **Remote** — opens remote management for that node (not for native peers, restricted nodes, or nodes that are offline or disabled)
 
+## Remote management
+
+The **Remote** dialog has two tabs.
+
+**Manage** signs in to the node and acts on it:
+
+- Sign-in: relay trust on that node (**Allow password-less admin via relay**), else credentials. A sign-in lasts 30 minutes in this browser tab.
+- Then: open its web UI, upgrade it from GitHub, push this node's binary to it, restart it.
+
+**Remote access** (1.4.6, both nodes) reaches addresses from that node, as if from its own network. The tab is grey until you sign in.
+
+- **Targets:**
+  - A target is a web address (`http://` or `https://`) or a `host:port` with TCP, UDP or both.
+  - The list is kept on the remote node, so every node that manages it sees the same targets.
+  - A remote node before 1.4.6 shows a notice instead.
+- **Open** starts an entry on this node; **Visit** and **Close** follow.
+- **Web target:**
+  - **Visit** opens it under `/scale/rweb/<id>/` on this node, with a one-use link that sets a cookie for this browser.
+  - Links, redirects and cookies are rewritten to that path. A site that builds root paths in scripts may not work.
+- **Port target:**
+  - This node listens on a free port and forwards to the target through the remote node.
+  - Only the visitor's address is let in: the browser's address, or `visitor` through the API.
+  - **Settings → Web → Remote access ports** limits the ports used, e.g. `20000-20100`.
+  - On the host network, a host firewall gets a rule for the visitor only, tagged `hy2scale-ra:<id>`, removed when the entry closes. Under fw4 on OpenWrt, the rule goes into fw4's input chain.
+  - In a Docker bridge network, map the port range yourself.
+- **Lifetime:** an entry ends after 30 minutes by default (up to 24 hours through the API). It also ends when this browser's session ends, when the sign-in on the remote node is no longer valid, or with **Close**.
+- **Audit:** on the remote node, the connections are recorded with the inbound **remote**.
+- **From the command line:**
+
+```bash
+hy2scale ctl call POST /api/remote-access '{"chain":["tokyo-1"],"target_id":"<id>","visitor":"203.0.113.7"}'
+hy2scale ctl call POST /api/remote-access/<id>/open      # the web link of a web entry
+```
+
 ## Adding a peer (outbound)
 
 **+ Add Node** opens the dialog below. Its secondary actions open on hover, on a long press, or from the caret:

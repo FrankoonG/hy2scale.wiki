@@ -66,10 +66,6 @@ Defaults, editable on each server: L2TP 1280, IKEv2 1400, OpenVPN 1400, WireGuar
 
 ## Troubleshooting
 
-### The version badge shows "Limited"
-
-The process has no `NET_ADMIN`. This is normal in a bridge deployment and only affects system capture and port hopping; the mesh, proxies and VPN servers are unaffected.
-
 ### L2TP / IKEv2 / OpenVPN clients cannot connect
 
 1. Check the status on the server's tab (**Running** / **N connected**).

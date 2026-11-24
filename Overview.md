@@ -10,7 +10,7 @@ Card titles with a `›` open the related page; rows and values inside the cards
 
 ## This Node
 
-- the node ID (e.g. `sg-home`) and its version badge — yellow when a new version is available, red **Limited** when the node runs without the privileges some features need
+- the node ID (e.g. `sg-home`) and its version badge — yellow when a new version is available
 - **Exit** when this node is an exit node
 - **Healthy**, or **Attention · n** with the number of open items (red when any of them is red, otherwise orange)
 
@@ -28,7 +28,6 @@ Each item links to the page where it is fixed:
 
 | Item | Level | Opens |
 |------|-------|-------|
-| **Limited mode** | orange | Settings |
 | **Peers offline** (count) | red | Nodes |
 | **Incompatible peers** (count) | orange | Nodes |
 | **<service> not running** | red | Proxies (WireGuard: Endpoints) |

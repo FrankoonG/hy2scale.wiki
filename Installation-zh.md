@@ -6,7 +6,7 @@ HY2 SCALE 是一个内置 Web 界面的单文件程序，可以作为 Docker 容
 
 ## 系统要求
 
-- Linux 主机：Docker，或使用 systemd 的原生安装。原生二进制支持 `amd64`、`arm64`、`armv7`、`mips64le`、`mipsle-softfloat`；Docker 镜像和 iKuai 安装包支持 `amd64`、`arm64`。
+- Linux 主机：Docker，或使用 systemd 的原生安装。原生二进制支持 `amd64`、`386`、`arm64`、`armv7`、`armv6`、`armv5`、`mips64le`、`mips64`、`mipsle-softfloat`、`mips-softfloat`、`riscv64`、`loong64`；Docker 镜像和 iKuai 安装包支持 `amd64`、`arm64`。
 - 网格中继、代理（SOCKS5、HTTP、Shadowsocks、Trojan）和 VPN 服务器（WireGuard、L2TP/IPsec、IKEv2、OpenVPN）都在用户态运行，不需要任何权限，不需要 `/dev/net/tun`、`/dev/ppp`，也不需要内核模块，做好端口映射即可。
 - [规则](Rules-zh)在任何模式下都对代理和 VPN 用户生效。
 - 只有下面这些功能有额外要求：
@@ -57,7 +57,7 @@ curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh 
 | `HY2SCALE_VERSION` | 最新发布版 | 要安装的版本标签，例如 `v1.4.2` |
 | `HY2SCALE_DATA_DIR` | `/var/lib/hy2scale` | 数据目录 |
 | `HY2SCALE_BIN` | `/usr/local/bin/hy2scale` | 二进制路径 |
-| `HY2SCALE_PLATFORM` | `auto` | 指定 `linux` 或 `unifios`，不自动识别平台 |
+| `HY2SCALE_PLATFORM` | `auto` | 指定 `linux`、`unifios` 或 `openwrt`，不自动识别平台 |
 
 卸载：`curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sudo sh -s -- --uninstall`。数据目录会保留。
 
@@ -94,6 +94,65 @@ curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh 
 | `/data/hy2scale/manage.sh uninstall --purge` | 同时删除 `/data/hy2scale` |
 
 接口按网关自身的网络配置显示，见[接口](Interfaces-zh#unifi-os)。
+
+### OpenWrt
+
+在 OpenWrt 21.02 及以后的版本，以及基于它的固件（ImmortalWrt、iStoreOS 等）上，以 root 运行：
+
+```bash
+wget -qO- https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sh
+```
+
+脚本会用系统自带的包管理器（opkg；OpenWrt 25.12 起为 apk）安装发布页上的两个包，并启动服务：
+
+| 包 | 内容 |
+|---|---|
+| `hy2scale` | 程序、服务 `/etc/init.d/hy2scale`、设置 `/etc/config/hy2scale` |
+| `luci-app-hy2scale` | LuCI 中的 **服务 → hy2scale** |
+
+先确认路由器的架构：它是 `opkg print-architecture` 的最后一行，或 `apk --print-arch` 的输出。
+
+- **`x86_64`：** 包附在每个版本的 [Releases](https://github.com/FrankoonG/hy2scale/releases) 中。
+- **其他架构：** 使用发布构建的 `openwrt-packages-all` 附件。链接在版本说明里，下载需要登录 GitHub，保留 90 天。版本的 `openwrt-sha256.txt` 列出了所有包的校验值。
+- **从目录安装：** 把对应架构的两个文件复制到路由器上的某个目录，然后用下面的命令安装，或者用 `HY2SCALE_VERSION=vX.Y.Z HY2SCALE_PKG_DIR=<目录>` 运行安装脚本。脚本会按 `openwrt-sha256.txt` 校验文件。
+
+```bash
+opkg update && opkg install ./hy2scale_*.ipk ./luci-app-hy2scale_*.ipk                     # opkg
+apk update && apk add --allow-untrusted ./hy2scale-*.apk ./luci-app-hy2scale-*.apk          # apk
+```
+
+装好后在 **服务 → hy2scale** 中启用服务，或执行 `uci set hy2scale.main.enabled=1; uci commit hy2scale; /etc/init.d/hy2scale start`。
+
+**服务 → hy2scale** 页面包括：
+
+- 状态：版本、内存、运行时长，以及 iptables 和 TUN 是否可用；
+- 启动、停止、重启，**打开管理界面**，以及 **重置登录**（管理界面的登录恢复为 `admin` / `admin`）；
+- 下表中的设置；
+- 节点正在监听的端口，可一键 **在 WAN 放行**；
+- 日志（也可用 `logread -e hy2scale` 查看）。
+
+| 选项 | 默认值 | 说明 |
+|---|---|---|
+| `enabled` | `0` | 运行服务（安装脚本会设为 `1`） |
+| `data_dir` | `/etc/hy2scale` | 数据目录 |
+| `ui_port` | | 管理界面端口，覆盖 **设置 → Web** |
+| `base_path` | | 管理界面基础路径，覆盖 **设置 → Web** |
+| `mem_limit` | | 内存软上限，单位 MiB（`GOMEMLIMIT`） |
+| `wan_ui` | `0` | 允许从 WAN 访问管理界面端口 |
+| `wan_port` | | 在 WAN 放行的端口，例如 `5565/udp`、`20000-20100/udp`、`8443/tcp`、`1194/any` |
+
+- **防火墙：**
+  - LAN 区域默认放行全部流量。
+  - 互联网上的节点和客户端需要连入时，把它们用到的端口加入 `wan_port`，例如 Hysteria 2 服务端的 UDP 端口。服务会为每一项维护一条名为 `hy2scale …` 的防火墙规则。
+  - 远程访问的端口会用一条临时规则，只放行该访问者。
+- **依赖：** 安装时会一并装上 `kmod-tun`、`iptables-nft`，以及系统捕获和端口跳跃需要的 iptables 模块（TPROXY、connmark、ipset、nat）。
+- **数据与 sysupgrade：** `/etc/hy2scale` 中的配置、节点 ID 和证书在 sysupgrade 后保留；审计日志和历史数据不保留。
+- **资源：**
+  - 程序约 30 MB。节点空闲时约占 25 MB 内存，有对端和流量时会更多。内存不超过 256 MB 的设备建议设置 `mem_limit`。
+  - **设置 → 升级** 会把新程序存放在 `<data_dir>/bin/`，需要再占用约 30 MB 闪存。
+- **升级与卸载：**
+  - 再次运行安装脚本，或安装更新的包即可升级。
+  - 卸载：`opkg remove luci-app-hy2scale hy2scale` 或 `apk del luci-app-hy2scale hy2scale`。数据目录会保留。
 
 ### iKuai v4
 
@@ -180,7 +239,7 @@ volumes:
 | 子接口 | ✅ | ❌ |
 | 端口跳跃 | ✅ | 需要 `NET_ADMIN` |
 
-进程没有 `NET_ADMIN` 时，侧边栏 Logo 下方的版本标识会变红并显示 **受限**。它只影响上表中需要该权限的功能。
+进程没有 `NET_ADMIN` 时，只有上表中需要该权限的功能不可用，各功能在置灰处会显示原因。
 
 ## 环境变量
 
@@ -242,7 +301,7 @@ docker stop hy2scale && docker rm hy2scale
 也可以在 **设置 → 升级** 中原地升级（**在线更新** 从 GitHub Releases 下载，或 **上传升级包 (.tar.gz)**）：
 
 - 新的二进制保存在 `/data/bin/`，重建容器后依然有效。启动时，只要它比镜像中的版本新，镜像里的程序就会交给它运行；镜像版本相同或更新后，保存的二进制会被删除。
-- 保存的二进制连续三次启动失败时会被放弃，改为运行镜像中的版本。
+- 保存的二进制连续三次异常结束（崩溃）时会被放弃，改为运行镜像中的版本；正常停止或重启不计入。放弃前会把配置复制为 `config.yaml.rollback-<版本>`，因为旧版本会按自己的格式重写配置。日志和概览会提示这份副本，需要手动恢复或删除。
 - 发布版本带有签名。运行官方构建的节点在安装未签名或签名无效的升级包前会给出警告（构建来源见 **设置 → 关于**）。
 - 远程节点可以在[节点](Nodes-zh)页的 **远程管理** 对话框中升级。
 

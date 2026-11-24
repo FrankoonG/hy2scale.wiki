@@ -176,9 +176,9 @@ The project's links (source, wiki, issues, releases, Docker Hub), the build (ver
 
 hy2scale is released under GPL-3.0-or-later. The licence list has two views: **Native components** bundled in the image (iptables, the patched VPN library, …) with versions and licences, and **Go dependencies** compiled into the binary.
 
-## Limited mode
+## Without NET_ADMIN
 
-The sidebar version badge shows **Limited** when the node runs without `NET_ADMIN`. Proxies, VPN servers, WireGuard, users and policy sets for those connections work as usual; features that change the host network are unavailable: [system traffic capture](Rules#direct-entry-and-system-traffic), interface management on [Interfaces](Interfaces) and port hopping. Each feature shows its own reason where it is greyed out. Grant `NET_ADMIN` (and host networking for system traffic) and recreate the container to lift it.
+When the node runs without `NET_ADMIN`, proxies, VPN servers, WireGuard, users and policy sets for those connections work as usual; features that change the host network are unavailable: [system traffic capture](Rules#direct-entry-and-system-traffic), interface management on [Interfaces](Interfaces) and port hopping. Each feature shows its own reason where it is greyed out. Grant `NET_ADMIN` (and host networking for system traffic) and recreate the container to lift it.
 
 ## Language and theme
 

@@ -6,7 +6,7 @@ HY2 SCALE은 웹 UI가 내장된 단일 바이너리입니다. Docker 컨테이�
 
 ## 요구 사항
 
-- Linux 호스트: Docker 또는 네이티브 설치용 systemd. 네이티브 바이너리는 `amd64`, `arm64`, `armv7`, `mips64le`, `mipsle-softfloat`, Docker 이미지와 iKuai 패키지는 `amd64`, `arm64`를 지원합니다.
+- Linux 호스트: Docker 또는 네이티브 설치용 systemd. 네이티브 바이너리는 `amd64`, `386`, `arm64`, `armv7`, `armv6`, `armv5`, `mips64le`, `mips64`, `mipsle-softfloat`, `mips-softfloat`, `riscv64`, `loong64`, Docker 이미지와 iKuai 패키지는 `amd64`, `arm64`를 지원합니다.
 - 메시 릴레이, 프록시(SOCKS5, HTTP, Shadowsocks, Trojan), VPN 서버(WireGuard, L2TP/IPsec, IKEv2, OpenVPN)는 모두 사용자 공간에서 동작합니다. 권한, `/dev/net/tun`, `/dev/ppp`, 커널 모듈이 필요 없으며 포트 매핑만 하면 됩니다.
 - [규칙](Rules-ko)은 모든 모드에서 프록시와 VPN 사용자에게 적용됩니다.
 - 추가 조건이 필요한 기능은 다음뿐입니다.
@@ -57,7 +57,7 @@ curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh 
 | `HY2SCALE_VERSION` | 최신 릴리스 | 설치할 릴리스 태그, 예: `v1.4.2` |
 | `HY2SCALE_DATA_DIR` | `/var/lib/hy2scale` | 데이터 디렉터리 |
 | `HY2SCALE_BIN` | `/usr/local/bin/hy2scale` | 바이너리 경로 |
-| `HY2SCALE_PLATFORM` | `auto` | 플랫폼을 감지하지 않고 `linux` 또는 `unifios`로 지정 |
+| `HY2SCALE_PLATFORM` | `auto` | 플랫폼을 감지하지 않고 `linux`, `unifios` 또는 `openwrt`로 지정 |
 
 제거: `curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sudo sh -s -- --uninstall`. 데이터 디렉터리는 남겨 둡니다.
 
@@ -94,6 +94,65 @@ curl -fsSL https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh 
 | `/data/hy2scale/manage.sh uninstall --purge` | `/data/hy2scale`까지 삭제 |
 
 인터페이스는 게이트웨이의 네트워크 설정을 따릅니다. [인터페이스](Interfaces-ko#unifi-os)를 참고하세요.
+
+### OpenWrt
+
+OpenWrt 21.02 이상과 이를 기반으로 한 펌웨어(ImmortalWrt, iStoreOS 등)에서 root로 실행합니다.
+
+```bash
+wget -qO- https://raw.githubusercontent.com/FrankoonG/hy2scale/main/install.sh | sh
+```
+
+시스템 패키지 관리자(opkg, OpenWrt 25.12부터는 apk)로 릴리스의 두 패키지를 설치하고 서비스를 시작합니다.
+
+| 패키지 | 내용 |
+|---|---|
+| `hy2scale` | 바이너리, 서비스 `/etc/init.d/hy2scale`, 설정 `/etc/config/hy2scale` |
+| `luci-app-hy2scale` | LuCI의 **서비스 → hy2scale** |
+
+먼저 라우터의 아키텍처를 확인합니다. `opkg print-architecture`의 마지막 줄이나 `apk --print-arch`의 출력입니다.
+
+- **`x86_64`:** 패키지는 각 버전의 [Releases](https://github.com/FrankoonG/hy2scale/releases)에 첨부되어 있습니다.
+- **그 밖의 아키텍처:** 릴리스 빌드의 `openwrt-packages-all` 아티팩트를 사용합니다. 링크는 릴리스 노트에 있고, 내려받으려면 GitHub 로그인이 필요하며, 90일간 보관됩니다. 릴리스의 `openwrt-sha256.txt`에 모든 패키지의 체크섬이 있습니다.
+- **폴더에서 설치:** 해당 아키텍처의 두 파일을 라우터의 디렉터리에 복사한 뒤, 아래 명령으로 설치하거나 `HY2SCALE_VERSION=vX.Y.Z HY2SCALE_PKG_DIR=<디렉터리>`로 스크립트를 실행합니다. 스크립트가 `openwrt-sha256.txt`로 파일을 검증합니다.
+
+```bash
+opkg update && opkg install ./hy2scale_*.ipk ./luci-app-hy2scale_*.ipk                     # opkg
+apk update && apk add --allow-untrusted ./hy2scale-*.apk ./luci-app-hy2scale-*.apk          # apk
+```
+
+설치 후 **서비스 → hy2scale**에서 서비스를 켜거나 `uci set hy2scale.main.enabled=1; uci commit hy2scale; /etc/init.d/hy2scale start`를 실행합니다.
+
+**서비스 → hy2scale** 페이지에는 다음이 있습니다.
+
+- 상태: 버전, 메모리, 가동 시간, iptables와 TUN 사용 가능 여부
+- 시작 / 중지 / 재시작, **웹 UI 열기**, **로그인 초기화**(웹 UI 로그인을 `admin` / `admin`으로 되돌림)
+- 아래 표의 설정
+- 노드가 수신 중인 포트와 **WAN에서 허용**
+- 로그(`logread -e hy2scale`로도 확인 가능)
+
+| 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `enabled` | `0` | 서비스 실행(설치 스크립트가 `1`로 설정) |
+| `data_dir` | `/etc/hy2scale` | 데이터 디렉터리 |
+| `ui_port` | | 웹 UI 포트, **설정 → Web**보다 우선 |
+| `base_path` | | 웹 UI 기본 경로, **설정 → Web**보다 우선 |
+| `mem_limit` | | 메모리 소프트 상한(MiB, `GOMEMLIMIT`) |
+| `wan_ui` | `0` | WAN에서 웹 UI 포트 허용 |
+| `wan_port` | | WAN에서 허용할 포트, 예: `5565/udp`, `20000-20100/udp`, `8443/tcp`, `1194/any` |
+
+- **방화벽:**
+  - LAN 영역은 기본적으로 모두 허용합니다.
+  - 인터넷의 노드와 클라이언트가 접속하려면 그 포트를 `wan_port`에 추가합니다(예: Hysteria 2 서버의 UDP 포트). 서비스가 항목마다 `hy2scale …` 이름의 방화벽 규칙을 유지합니다.
+  - 원격 액세스 포트는 방문자만 허용하는 임시 규칙을 따로 만듭니다.
+- **의존성:** `kmod-tun`, `iptables-nft`와 시스템 캡처, 포트 호핑에 필요한 iptables 모듈(TPROXY, connmark, ipset, nat)이 함께 설치됩니다.
+- **데이터와 sysupgrade:** `/etc/hy2scale`의 설정, 노드 ID, 인증서는 sysupgrade 후에도 유지되며, 감사 로그와 기록은 유지되지 않습니다.
+- **자원:**
+  - 바이너리는 약 30MB입니다. 노드는 유휴 시 약 25MB의 메모리를 쓰며, 피어와 트래픽이 있으면 더 씁니다. 메모리가 256MB 이하인 장치는 `mem_limit` 설정을 권장합니다.
+  - **설정 → 업그레이드**는 새 바이너리를 `<data_dir>/bin/`에 저장하므로 플래시를 약 30MB 더 사용합니다.
+- **업그레이드와 제거:**
+  - 스크립트를 다시 실행하거나 새 패키지를 설치하면 업그레이드됩니다.
+  - 제거: `opkg remove luci-app-hy2scale hy2scale` 또는 `apk del luci-app-hy2scale hy2scale`. 데이터 디렉터리는 유지됩니다.
 
 ### iKuai v4
 
@@ -180,7 +239,7 @@ volumes:
 | 하위 인터페이스 | ✅ | ❌ |
 | 포트 호핑 | ✅ | `NET_ADMIN` 필요 |
 
-프로세스에 `NET_ADMIN`이 없으면 사이드바 로고 아래의 버전 배지가 빨간색으로 바뀌고 **제한**이 표시됩니다. 위 표에서 이 권한이 필요한 기능에만 영향을 줍니다.
+프로세스에 `NET_ADMIN`이 없으면 위 표에서 이 권한이 필요한 기능만 사용할 수 없으며, 각 기능은 회색으로 표시된 곳에 이유를 보여 줍니다.
 
 ## 환경 변수
 
@@ -242,7 +301,7 @@ docker stop hy2scale && docker rm hy2scale
 **설정 → 업그레이드**에서 제자리 업그레이드도 할 수 있습니다(**온라인 업데이트**로 GitHub Releases에서 받거나 **패키지 업로드 (.tar.gz)**).
 
 - 새 바이너리는 `/data/bin/`에 저장되어 컨테이너를 다시 만들어도 유지됩니다. 시작할 때 이미지보다 새 버전이면 이미지의 바이너리가 실행을 넘겨주고, 이미지가 같은 버전이거나 더 새로워지면 저장된 바이너리는 삭제됩니다.
-- 저장된 바이너리가 세 번 연속 시작에 실패하면 버리고 이미지 버전으로 실행합니다.
+- 저장된 바이너리가 세 번 연속 비정상 종료(크래시)하면 버리고 이미지 버전으로 실행합니다. 정상 중지나 재시작은 세지 않습니다. 그 전에 설정을 `config.yaml.rollback-<버전>`으로 복사합니다. 이전 버전은 설정을 자기 형식으로 다시 쓰기 때문입니다. 로그와 개요에서 이 사본을 알려 주며, 복원하거나 삭제하는 것은 직접 해야 합니다.
 - 릴리스는 서명되어 있습니다. 공식 빌드를 실행하는 노드는 서명이 없거나 잘못된 패키지를 설치하기 전에 경고합니다(빌드 출처는 **설정 → 정보**에 표시).
 - 원격 노드는 [노드](Nodes-ko) 페이지의 **원격 관리** 대화상자에서 업그레이드할 수 있습니다.
 
